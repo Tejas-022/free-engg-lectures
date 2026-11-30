@@ -123,6 +123,7 @@ h3{font-size:20px;font-weight:750}
 .soon b{display:inline-block;background:var(--hl);color:var(--ink);padding:3px 12px;border-radius:999px;font-size:14px;margin-bottom:8px}
 .soon p{margin:0;max-width:44ch;color:#DFF5EF}
 .soon a{color:var(--mint)}
+.soon .btn{color:var(--ink);margin-top:14px}
 .vidlinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px 4px 0;font-size:14px}
 .vidlinks a,.vidlinks button{font:inherit;font-weight:650;color:var(--teal-d);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .vidlinks a:hover,.vidlinks button:hover{color:var(--ink)}

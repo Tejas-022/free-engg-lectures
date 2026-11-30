@@ -14,6 +14,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let watched = new Set(store.get('fel_watched', []));
 let profile = store.get('fel_profile', null);
 let unit = 3, current = null;
+// Videos and PDFs unlock once the visitor has signed up on this device (or signed in by email link).
+const isIn = () => !!profile;
 
 /* ---------- hero facts (real numbers only) ---------- */
 const liveCount = L.filter(l => l.youtubeId).length;
@@ -135,7 +137,9 @@ function show(id, play){
   if (l.unit !== unit) { unit = l.unit; tabs(); }
   current = l;
   const vid = $('#vid');
-  if (l.youtubeId && play) {
+  if (l.youtubeId && !isIn()) {
+    vid.innerHTML = `<div class="soon"><img src="${thumb(l)}" alt=""><div><b>Free with sign-up</b><p>Make a free account to watch every lecture and open every PDF. It takes a minute.</p><a class="btn btn-hl" href="#join">Sign up to watch</a></div></div>`;
+  } else if (l.youtubeId && play) {
     vid.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.youtubeId)}?rel=0&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(l.title)}"></iframe>`;
   } else if (l.youtubeId) {
     vid.innerHTML = `<button class="poster" id="poster" aria-label="Play ${esc(l.title)}"><img src="${thumb(l)}" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#0E2622"/></svg></span></button>`;
@@ -152,7 +156,7 @@ function show(id, play){
   const nx = L[L.indexOf(l) + 1];
   $('#nextbtn').hidden = !nx;
   const yt = $('#ytlink');
-  yt.hidden = !l.youtubeId;
+  yt.hidden = !l.youtubeId || !isIn();
   if (l.youtubeId) { yt.href = `https://www.youtube.com/watch?v=${encodeURIComponent(l.youtubeId)}`; yt.setAttribute('aria-label', `Watch ${l.title} on YouTube (opens in a new tab)`); }
   $('#copied').textContent = '';
   playlist();
@@ -211,8 +215,12 @@ const NOTES = [
   ['DME_Unit3_Unit4_All_Numericals_from_Slides.pdf', 'All 29 slide numericals', 'Summary sheet plus the original solutions. 14.6 MB.', 189],
   ['DME_Short_Notes_Spur_Gears.pdf', 'Short notes: spur gears', 'Department short notes.', 4],
   ['DME_Short_Notes_Helical_Bevel_Gears.pdf', 'Short notes: helical and bevel', 'Department short notes.', 3]];
-$('#shelf').innerHTML = NOTES.map(([f, t, s, p, key]) => `<a class="nt${key ? ' key' : ''}" href="materials/${f}" target="_blank" rel="noopener">
-  <span class="pg">${p}<small>${p === 1 ? 'page' : 'pages'}</small></span><b>${esc(t)}</b><p>${esc(s)}</p><span class="open">Open PDF</span></a>`).join('');
+function shelf(){
+  const open = isIn();
+  $('#shelf').innerHTML = NOTES.map(([f, t, s, p, key]) => `<a class="nt${key ? ' key' : ''}" ${open ? `href="materials/${f}" target="_blank" rel="noopener"` : 'href="#join"'}>
+  <span class="pg">${p}<small>${p === 1 ? 'page' : 'pages'}</small></span><b>${esc(t)}</b><p>${esc(s)}</p><span class="open">${open ? 'Open PDF' : 'Sign up to open'}</span></a>`).join('');
+}
+shelf();
 
 /* ---------- interests ---------- */
 const INTERESTS = ['First-year subjects', 'Mechanical subjects', 'EEE subjects', 'DME', 'GATE ME', 'GATE CS / DA', 'Core placements', 'Software placements', 'Internships', 'Robotics', 'CAD / CAE', 'Higher studies', 'Notes and PYQs'];
@@ -226,7 +234,7 @@ function dash(){
     ? `<div class="av">${esc((p.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><h3>${esc(p.name)}</h3><p>${esc(p.email)}</p>
        <div class="kv"><div><span>College</span>${esc(p.college || 'Not set')}</div><div><span>Branch</span>${esc(p.branch || 'Not set')}</div><div><span>Semester</span>${esc(p.semester || 'Not set')}</div></div>
        <div class="chips">${(p.interests || []).map(i => `<span class="chip on">${esc(i)}</span>`).join('')}</div>`
-    : `<div class="av">?</div><h3>Guest learner</h3><p>Your progress is saved in this browser only. Make a free account to keep it on every device.</p><a class="btn btn-teal" href="#join">Make a free account</a>`;
+    : `<div class="av">?</div><h3>Guest learner</h3><p>Make a free account to unlock every lecture and PDF. Your progress is saved in this browser.</p><a class="btn btn-teal" href="#join">Make a free account</a>`;
   const done = L.filter(l => watched.has(l.id)), hrs = done.reduce((s, l) => s + secs(l), 0) / 3600;
   $('#kpis').innerHTML = [[`${done.length}/${L.length}`, 'lectures watched'], [hrs.toFixed(1) + ' h', 'learning time'], [Math.round(done.length / (L.length || 1) * 100) + '%', 'of DME done']]
     .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
@@ -269,9 +277,16 @@ const form = () => ({
   interests: [...document.querySelectorAll('#chips .chip[aria-pressed=true]')].map(c => c.textContent), consent: $('#ok').checked
 });
 const back = '#dashboard';
+// Save the profile on this device and unlock videos and PDFs. jump: take them back to the lecture they were on.
+function unlock(p, jump){
+  profile = p; store.set('fel_profile', p);
+  shelf(); dash();
+  if (current) show(current.id);
+  if (jump) setTimeout(() => $('#learn').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 900);
+}
 $('#gbtn').onclick = async () => {
   const c = await client();
-  if (!c) { msg('Accounts open in a few days. Every lecture and PDF is already free to use without one.', false); return; }
+  if (!c) { msg('Sign-up is unavailable for a moment. Try again in a few minutes.', false); return; }
   if (!$('#ok').checked) { msg('Tick the box to let us save your details, then continue.', false); return; }
   store.set('fel_pending', form());
   await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + back } });
@@ -282,12 +297,13 @@ $('#signup').addEventListener('submit', async e => {
   if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email)) { msg('Enter your name and a valid email address.', false); return; }
   if (!d.consent) { msg('Tick the box to let us save your details, then create your account.', false); return; }
   const c = await client();
-  if (!c) { msg('Accounts open in a few days, so nothing was saved yet. Every lecture and PDF is already free to use.', false); return; }
+  if (!c) { msg('Sign-up is unavailable for a moment, so nothing was saved. Try again in a few minutes.', false); return; }
   const { error } = await c.from('students').insert(d);
+  // 23505 = this email already signed up (e.g. on another device): let them in.
   if (error && error.code !== '23505') { msg('Your account could not be saved. Check your connection and try again.', false); return; }
-  await c.auth.signInWithOtp({ email: d.email, options: { emailRedirectTo: location.origin + location.pathname + back } });
-  profile = d; store.set('fel_profile', d);
-  msg(`Account created. Check ${d.email} for your sign-in link.`, true);
+  try { await c.auth.signInWithOtp({ email: d.email, options: { emailRedirectTo: location.origin + location.pathname + back } }); } catch (e2) {}
+  msg("You're in. Every lecture and PDF is now unlocked.", true);
+  unlock(d, true);
 });
 (async () => { // after Google or email-link sign-in, save the profile
   const c = await client(); if (!c) return;
@@ -296,7 +312,7 @@ $('#signup').addEventListener('submit', async e => {
   const row = Object.assign({ name: (u.user_metadata && u.user_metadata.full_name) || '', interests: [], consent: true }, p || {}, { email: u.email, user_id: u.id });
   await c.from('students').upsert(row, { onConflict: 'email' });
   const { data: me } = await c.from('students').select('*').eq('email', u.email).maybeSingle();
-  profile = me || row; store.set('fel_profile', profile); dash();
+  unlock(me || row, false);
 })();
 
 show(L[0].id); route();
