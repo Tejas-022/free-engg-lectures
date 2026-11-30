@@ -61,6 +61,9 @@ h3{font-size:20px;font-weight:750}
 .stage h1{font-size:clamp(44px,6.4vw,84px);font-weight:850;font-stretch:122%;line-height:.96;letter-spacing:-.02em;max-width:11ch}
 .lede{font-size:19px;color:#BFE3DA;max-width:46ch;margin:22px 0 30px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
+.kicker{margin:0 0 14px;font-size:20px;font-weight:800;font-stretch:115%;color:var(--mint)}
+.livenow{margin:18px 0 0;font-size:15px;color:#BFE3DA;max-width:50ch}
+.livenow a{color:var(--hl);font-weight:700}
 .facts{display:flex;gap:34px;margin:44px 0 0;padding-top:24px;border-top:1px solid rgba(127,240,214,.18)}
 .facts div{display:flex;flex-direction:column-reverse}
 .facts dt{font-size:14px;color:#9CC9BF}
@@ -164,6 +167,8 @@ h3{font-size:20px;font-weight:750}
 /* notes as a list */
 .nlock{background:#FFF6D6;border:1px solid #F1DC8C;border-radius:var(--r-s);padding:12px 16px;margin:0 0 8px;font-size:15px}
 .nlock a{color:var(--teal-d);font-weight:700}
+.ncourse{font-size:24px;font-stretch:112%;margin:24px 0 0}
+.ncourse small{display:block;font-size:14px;font-weight:550;color:var(--muted);font-stretch:100%;margin-top:4px}
 .ngroup{font-size:15px;font-weight:750;color:var(--muted);margin:28px 0 10px}
 .nlist{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
 .nrow{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:18px;padding:16px 20px}

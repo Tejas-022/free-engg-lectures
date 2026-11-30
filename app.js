@@ -22,7 +22,7 @@ const isIn = () => !!profile;
 /* ---------- hero facts (real numbers only) ---------- */
 const liveCount = L.filter(l => l.youtubeId).length;
 const hours = L.reduce((s, l) => s + secs(l), 0) / 3600;
-$('#facts').innerHTML = [[L.length, 'DME lectures'], [hours.toFixed(1) + ' h', 'of teaching'], ['7', 'free PDFs'], ['₹0', 'for every student']]
+$('#facts').innerHTML = [['1', 'course live'], [L.length, 'lectures'], [hours.toFixed(1) + ' h', 'of teaching'], ['₹0', 'for every student']]
   .map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
 /* ---------- hero drawing: involute pinion + gear in mesh ---------- */
@@ -221,6 +221,7 @@ const NOTES = [
 function shelf(){
   const open = isIn(), groups = [...new Set(NOTES.map(n => n[4]))];
   $('#shelf').innerHTML = (open ? '' : '<p class="nlock">Make a free account to open the PDFs. <a href="#join">Sign up or log in</a></p>') +
+    '<h3 class="ncourse">Design of Machine Elements <small>UE24ME352A, Units 3 and 4</small></h3>' +
     groups.map(g => `<h3 class="ngroup">${esc(g)}</h3><ul class="nlist">` + NOTES.filter(n => n[4] === g).map(([f, t, s, p]) => `<li class="nrow">
       <span class="nicon" aria-hidden="true">PDF</span>
       <span class="ntext"><b>${esc(t)}</b><small>${esc(s)}</small></span>
