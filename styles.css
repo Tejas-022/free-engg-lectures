@@ -152,6 +152,29 @@ h3{font-size:20px;font-weight:750}
 
 /* notes */
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+/* quick links under the hero */
+.quick{background:var(--paper);padding:40px 0 0}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.qcard{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);padding:20px 22px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.qcard:hover{border-color:var(--ink);transform:translateY(-2px)}
+.qcard svg{width:44px;height:44px;flex:none;padding:10px;border-radius:12px;background:var(--stage);fill:none;stroke:var(--mint);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.qcard svg path:only-child[d^="M8 5"]{fill:var(--hl);stroke:var(--hl)}
+.qcard b{display:block;font-size:19px;font-stretch:112%}
+.qcard small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+/* notes as a list */
+.nlock{background:#FFF6D6;border:1px solid #F1DC8C;border-radius:var(--r-s);padding:12px 16px;margin:0 0 8px;font-size:15px}
+.nlock a{color:var(--teal-d);font-weight:700}
+.ngroup{font-size:15px;font-weight:750;color:var(--muted);margin:28px 0 10px}
+.nlist{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.nrow{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:18px;padding:16px 20px}
+.nrow+.nrow{border-top:1px solid var(--line)}
+.nicon{width:44px;height:52px;border-radius:6px;background:var(--stage);color:var(--mint);font-size:12px;font-weight:800;display:grid;place-items:center;letter-spacing:.04em}
+.ntext b{display:block;font-size:17px;line-height:1.3}
+.ntext small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.npg{font-size:14px;color:var(--muted);white-space:nowrap}
+.nbtn{padding:10px 18px;font-size:15px;white-space:nowrap}
+/* bottom section bar, phones only */
+.tabbar{display:none}
 .nt{display:flex;flex-direction:column;gap:10px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);padding:20px;position:relative;transition:border-color .15s}
 .nt:hover{border-color:var(--ink)}
 .nt .pg{font-size:44px;font-weight:850;font-stretch:122%;line-height:1;color:var(--teal)}
@@ -266,14 +289,21 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
   #mesh text{font-size:20px}
   #mesh .minor{display:none}
   .drawing figcaption{text-align:left}
-  /* notes: compact two-up cards instead of seven full-width ones */
-  .shelf{grid-template-columns:1fr 1fr;gap:10px}
-  .nt{padding:14px;gap:6px}
-  .nt .pg{font-size:30px}
-  .nt b{font-size:15px}
-  .nt p{display:none}
-  .nt.key{grid-column:1/-1}
-  .nt.key p{display:block}
+  /* quick links stack; notes rows put pages and the button under the title */
+  .quick{padding-top:28px}
+  .qgrid{grid-template-columns:1fr;gap:10px}
+  .qcard{padding:14px 16px}
+  .nrow{grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 16px}
+  .nicon{grid-row:span 3;align-self:start;width:38px;height:46px}
+  .npg{grid-column:2}
+  .nbtn{grid-column:2;justify-self:start;margin-top:8px;padding:9px 16px}
+  /* bottom section bar */
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--stage);border-top:1px solid rgba(127,240,214,.18);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;color:#BFE3DA;text-decoration:none;font-size:12px;font-weight:650}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar a.on{color:var(--hl)}
+  .tabbar a:focus-visible{outline:2px solid var(--hl);outline-offset:-4px}
   .kpis{grid-template-columns:1fr 1fr 1fr;gap:8px}.kpi{padding:14px}.kpi b{font-size:24px}
   /* map becomes one card per branch */
   .map{display:block;border:0;background:none;overflow:visible}

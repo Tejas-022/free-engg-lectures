@@ -20,21 +20,22 @@
       <span>Free Engg<br>Lectures</span>
     </a>
     <nav class="links" aria-label="Main">
-      <a href="#courses">Courses</a>
-      <a href="#learn">Watch DME</a>
-      <a href="#notes">Notes</a>
-      <a href="#dashboard" id="navdash">My learning</a>
+      <a href="#top" data-nav="home">Home</a>
+      <a href="#courses" data-nav="courses">Courses</a>
+      <a href="#learn" data-nav="videos">Videos</a>
+      <a href="#notes" data-nav="notes">Notes</a>
+      <a href="#dashboard" data-nav="profile">Profile</a>
     </nav>
     <a class="btn btn-hl navjoin" href="#join">Join free</a>
     <button class="menu" id="menu" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
   </div>
   <nav class="mnav" id="mnav" aria-label="Mobile">
-    <a href="#courses">Courses</a><a href="#learn">Watch DME</a><a href="#notes">Notes</a><a href="#dashboard">My learning</a><a class="joinlink" href="#join">Join free</a>
+    <a href="#top" data-nav="home">Home</a><a href="#courses" data-nav="courses">Courses</a><a href="#learn" data-nav="videos">Videos</a><a href="#notes" data-nav="notes">Notes</a><a href="#dashboard" data-nav="profile">Profile</a><a class="joinlink" href="#join">Join free</a>
   </nav>
 </header>
 
 <main id="main">
-<div id="home">
+<div class="view" data-view="home">
 
 <!-- HERO: the subject itself, a meshing gear pair from Unit 3 Part 1 -->
 <section class="stage">
@@ -55,6 +56,15 @@
   </div>
 </section>
 
+<!-- QUICK LINKS: one button per section -->
+<section class="quick" aria-label="Go to a section">
+  <div class="wrap qgrid">
+    <a class="qcard" href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span><b>Videos</b><small>17 DME lectures, Units 3 and 4</small></span></a>
+    <a class="qcard" href="#notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"/></svg><span><b>Notes</b><small>7 PDFs: numericals, formula locator, short notes</small></span></a>
+    <a class="qcard" href="#dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span><b>Profile</b><small>Your progress and what to watch next</small></span></a>
+  </div>
+</section>
+
 <!-- SYLLABUS MAP -->
 <section class="sec paper" id="courses">
   <div class="wrap">
@@ -66,7 +76,10 @@
   </div>
 </section>
 
-<!-- COURSE PLAYER -->
+</div>
+
+<!-- VIDEOS VIEW (#learn, #U3P1 ...) -->
+<div class="view" data-view="videos" hidden>
 <section class="sec studio" id="learn">
   <div class="wrap">
     <div class="course">
@@ -103,17 +116,22 @@
   </div>
 </section>
 
-<!-- NOTES -->
+</div>
+
+<!-- NOTES VIEW (#notes) -->
+<div class="view" data-view="notes" hidden>
 <section class="sec paper" id="notes">
   <div class="wrap">
     <div class="sechead">
       <h2>DME notes</h2>
-      <p>Free PDFs for Units 3 and 4. Make a free account, then open them in your browser or save them for the exam hall walk.</p>
+      <p>Free PDFs for Units 3 and 4. Open them in your browser or save them for the exam hall walk.</p>
     </div>
-    <div class="shelf" id="shelf"></div>
+    <div class="nlists" id="shelf"></div>
   </div>
 </section>
+</div>
 
+<div class="view" data-view="home">
 <!-- HOW IT'S MADE -->
 <section class="sec how">
   <div class="wrap howin">
@@ -165,7 +183,7 @@
       </div>
       <div class="row">
         <label class="f">Semester<select id="sm"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-        <label class="f">How you found us<select id="hd"><option value="">Choose</option><option>YouTube</option><option>WhatsApp group</option><option>Friend</option><option>Instagram</option><option>Google</option><option>Other</option></select></label>
+        <label class="f">How you found us<select id="hd"><option value="">Choose</option><option>YouTube</option><option>WhatsApp group</option><option>Friend</option><option>Instagram</option><option>Poster / QR code</option><option>Google</option><option>Other</option></select></label>
       </div>
       <fieldset class="f">
         <legend>What are you preparing for?</legend>
@@ -199,7 +217,7 @@
       <div class="wact">
         <a class="btn btn-hl" id="wgo" href="#learn">Start watching</a>
         <a class="btn btn-line" href="#notes">Open the notes</a>
-        <a class="btn btn-line" href="#dashboard">My learning</a>
+        <a class="btn btn-line" href="#dashboard">Your profile</a>
         <button class="btn btn-line" type="button" id="logout">Log out</button>
       </div>
     </div>
@@ -208,10 +226,10 @@
 </div>
 
 <!-- DASHBOARD VIEW (#dashboard) -->
-<div id="dashview" hidden>
+<div class="view" data-view="profile" hidden>
   <section class="sec paper dash">
     <div class="wrap">
-      <div class="sechead"><h2>My learning</h2><p>Your lectures, progress and what to watch next.</p></div>
+      <div class="sechead"><h2>Your profile</h2><p>Your lectures, progress and what to watch next.</p></div>
       <div class="dashgrid">
         <div class="card profile" id="profile"></div>
         <div class="dashmain">
@@ -231,6 +249,14 @@
     <span class="flinks"><a href="https://www.youtube.com/@freeengglectures" target="_blank" rel="noopener">YouTube channel</a><a href="https://tally.so/r/OQ7bVA" target="_blank" rel="noopener">Feedback</a><a class="joinlink" href="#join">Join free</a></span>
   </div>
 </footer>
+
+<!-- Phone: section buttons fixed at the bottom of the screen -->
+<nav class="tabbar" aria-label="Sections">
+  <a href="#top" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+  <a href="#learn" data-nav="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Videos</a>
+  <a href="#notes" data-nav="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"/></svg>Notes</a>
+  <a href="#dashboard" data-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Profile</a>
+</nav>
 
 <script src="config.js"></script>
 <script src="lectures.js"></script>

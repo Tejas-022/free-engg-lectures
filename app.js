@@ -209,18 +209,25 @@ $('#mark').onclick = () => {
 $('#nextbtn').onclick = () => { const nx = L[L.indexOf(current) + 1]; if (nx) show(nx.id, true); };
 
 /* ---------- notes ---------- */
+// [file, title, description, pages, group]
 const NOTES = [
-  ['DME_U3_U4_MCQ_Theory_Notes.pdf', 'MCQ theory notes', 'Units 3 and 4. Facts and common traps for the objective section.', 3, true],
-  ['DME_U3_U4_Theory_for_Numericals.pdf', 'Theory for numericals', 'Every formula in the order you apply it.', 3],
-  ['DME_DHB_Formula_Locator.pdf', 'DDHB formula locator', 'Which page of the Design Data Handbook each formula is on.', 2],
-  ['DME_Unit3_Solved_Numericals.pdf', 'Unit 3 solved numericals', 'Spur, helical and bevel gear problems, worked step by step.', 23],
-  ['DME_Unit3_Unit4_All_Numericals_from_Slides.pdf', 'All 29 slide numericals', 'Summary sheet plus the original solutions. 14.6 MB.', 189],
-  ['DME_Short_Notes_Spur_Gears.pdf', 'Short notes: spur gears', 'Department short notes.', 4],
-  ['DME_Short_Notes_Helical_Bevel_Gears.pdf', 'Short notes: helical and bevel', 'Department short notes.', 3]];
+  ['DME_U3_U4_MCQ_Theory_Notes.pdf', 'MCQ theory notes', 'Units 3 and 4. Facts and common traps for the objective section.', 3, 'Start here'],
+  ['DME_U3_U4_Theory_for_Numericals.pdf', 'Theory for numericals', 'Every formula in the order you apply it.', 3, 'Start here'],
+  ['DME_DHB_Formula_Locator.pdf', 'DDHB formula locator', 'Which page of the Design Data Handbook each formula is on.', 2, 'Start here'],
+  ['DME_Unit3_Solved_Numericals.pdf', 'Unit 3 solved numericals', 'Spur, helical and bevel gear problems, worked step by step.', 23, 'Numericals'],
+  ['DME_Unit3_Unit4_All_Numericals_from_Slides.pdf', 'All 29 slide numericals', 'Summary sheet plus the original solutions. Large file (14.6 MB).', 189, 'Numericals'],
+  ['DME_Short_Notes_Spur_Gears.pdf', 'Short notes: spur gears', 'Department short notes.', 4, 'Department short notes'],
+  ['DME_Short_Notes_Helical_Bevel_Gears.pdf', 'Short notes: helical and bevel gears', 'Department short notes.', 3, 'Department short notes']];
 function shelf(){
-  const open = isIn();
-  $('#shelf').innerHTML = NOTES.map(([f, t, s, p, key]) => `<a class="nt${key ? ' key' : ''}" ${open ? `href="materials/${f}" target="_blank" rel="noopener"` : 'href="#join"'}>
-  <span class="pg">${p}<small>${p === 1 ? 'page' : 'pages'}</small></span><b>${esc(t)}</b><p>${esc(s)}</p><span class="open">${open ? 'Open PDF' : 'Sign up to open'}</span></a>`).join('');
+  const open = isIn(), groups = [...new Set(NOTES.map(n => n[4]))];
+  $('#shelf').innerHTML = (open ? '' : '<p class="nlock">Make a free account to open the PDFs. <a href="#join">Sign up or log in</a></p>') +
+    groups.map(g => `<h3 class="ngroup">${esc(g)}</h3><ul class="nlist">` + NOTES.filter(n => n[4] === g).map(([f, t, s, p]) => `<li class="nrow">
+      <span class="nicon" aria-hidden="true">PDF</span>
+      <span class="ntext"><b>${esc(t)}</b><small>${esc(s)}</small></span>
+      <span class="npg">${p} ${p === 1 ? 'page' : 'pages'}</span>
+      ${open ? `<a class="btn btn-teal nbtn" href="materials/${f}" target="_blank" rel="noopener" aria-label="Open ${esc(t)} (PDF, opens in a new tab)">Open PDF</a>`
+             : `<a class="btn btn-line nbtn" href="#join">Sign up to open</a>`}
+    </li>`).join('') + '</ul>').join('');
 }
 shelf();
 
@@ -228,6 +235,15 @@ shelf();
 const INTERESTS = ['First-year subjects', 'Mechanical subjects', 'EEE subjects', 'DME', 'GATE ME', 'GATE CS / DA', 'Core placements', 'Software placements', 'Internships', 'Robotics', 'CAD / CAE', 'Higher studies', 'Notes and PYQs'];
 $('#chips').innerHTML = INTERESTS.map(i => `<button type="button" class="chip" aria-pressed="false">${esc(i)}</button>`).join('');
 $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+
+/* ---------- where the visitor came from (?src= on launch-kit links) ---------- */
+(() => {
+  const SRC = { poster: 'Poster / QR code', wa: 'WhatsApp group', ig: 'Instagram', yt: 'YouTube', friend: 'Friend' };
+  let s = null; try { s = new URLSearchParams(location.search).get('src'); } catch (e) {}
+  if (SRC[s]) store.set('fel_src', SRC[s]);
+  const v = store.get('fel_src', null);
+  if (v && !$('#hd').value) $('#hd').value = v;
+})();
 
 /* ---------- dashboard ---------- */
 function dash(){
@@ -253,15 +269,27 @@ function dash(){
 $('#nextup').addEventListener('click', e => { const c = e.target.closest('.nx'); if (c) { location.hash = '#' + c.dataset.id; } });
 
 /* ---------- routing ---------- */
+// Sections: home (landing, courses, sign-up), videos (#learn or a lecture id), notes, profile (#dashboard).
+function viewFor(h){
+  if (h === '#dashboard' || h === '#profile') return 'profile';
+  if (h === '#learn' || h === '#videos' || /^#U[34]P\d$/.test(h)) return 'videos';
+  if (h === '#notes') return 'notes';
+  return 'home';
+}
 function route(){
-  const h = location.hash;
-  const isDash = h === '#dashboard';
-  $('#home').hidden = isDash; $('#dashview').hidden = !isDash;
-  $('#navdash').classList.toggle('on', isDash);
+  const h = location.hash, v = viewFor(h);
+  document.querySelectorAll('.view').forEach(el => { el.hidden = el.dataset.view !== v; });
+  const navKey = v === 'home' && h === '#courses' ? 'courses' : v;
+  document.querySelectorAll('[data-nav]').forEach(a => {
+    const on = a.dataset.nav === navKey;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
   $('#mnav').classList.remove('show'); $('#menu').setAttribute('aria-expanded', 'false');
-  if (isDash) { dash(); scrollTo(0, 0); return; }
-  if (/^#U[34]P\d$/.test(h)) { show(h.slice(1)); $('#learn').scrollIntoView(); return; }
-  if (h && h !== '#top') { const el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView(); }
+  if (v === 'profile') dash();
+  if (/^#U[34]P\d$/.test(h)) show(h.slice(1));
+  if (v !== 'home' || !h || h === '#top') { scrollTo(0, 0); return; }
+  const el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView();
 }
 addEventListener('hashchange', route);
 $('#menu').onclick = () => { const o = $('#mnav').classList.toggle('show'); $('#menu').setAttribute('aria-expanded', o); };
