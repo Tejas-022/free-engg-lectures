@@ -392,7 +392,11 @@ $('#forgot').onclick = async () => {
   if (!validEmail(em)) { say('#lmsg', 'Type your email (not your mobile number) above, then tap "Forgot password?". The reset link is sent by email.', false); $('#lem').focus(); return; }
   const c = await client(); if (!c) return;
   const { error } = await c.auth.resetPasswordForEmail(em, { redirectTo: here() });
-  say('#lmsg', error ? 'The reset email could not be sent right now. Try again in an hour.' : `If ${em} has an account, a reset link is on its way. Check spam too.`, !error);
+  if (error) console.warn('reset email:', error.status, error.message);
+  const tooSoon = error && (error.status === 429 || /seconds|security purposes|rate limit/i.test(error.message));
+  say('#lmsg', !error ? `If ${em} has an account, a reset link is on its way. Check spam too.`
+    : tooSoon ? 'A reset link was sent to this email a moment ago. Check your inbox and spam, or try again in a minute.'
+    : 'The reset email could not be sent right now. Try again in a few minutes.', !error || tooSoon);
 };
 $('#setpw').addEventListener('submit', e => { e.preventDefault(); busy(e, async () => {
   const pw = $('#npw').value;
