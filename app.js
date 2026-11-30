@@ -1,0 +1,303 @@
+// Free Engg Lectures — page logic.
+// Data: lectures.js (window.LECTURES). Settings: config.js (window.SITE_CONFIG).
+(() => {
+const CFG = window.SITE_CONFIG || {};
+const L = window.LECTURES || [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const secs = l => { const [m, s] = l.duration.split(':').map(Number); return m*60 + s; };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let watched = new Set(store.get('fel_watched', []));
+let profile = store.get('fel_profile', null);
+let unit = 3, current = null;
+
+/* ---------- hero facts (real numbers only) ---------- */
+const liveCount = L.filter(l => l.youtubeId).length;
+const hours = L.reduce((s, l) => s + secs(l), 0) / 3600;
+$('#facts').innerHTML = [[L.length, 'DME lectures'], [hours.toFixed(1) + ' h', 'of teaching'], ['7', 'free PDFs'], ['₹0', 'for every student']]
+  .map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+/* ---------- hero drawing: involute pinion + gear in mesh ---------- */
+function gearPath(z, m){
+  const a = 20 * Math.PI / 180, inv = t => Math.tan(t) - t;
+  const rp = m*z/2, rb = rp*Math.cos(a), ra = rp + m, rf = rp - 1.25*m;
+  const half = r => Math.PI/(2*z) + inv(a) - inv(Math.acos(Math.min(1, rb/r)));
+  const P = (r, t) => `${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`;
+  const r0 = Math.max(rb, rf), N = 8; let d = '';
+  for (let k = 0; k < z; k++){
+    const c = 2*Math.PI*k/z, right = [], left = [];
+    for (let i = 0; i <= N; i++){ const r = r0 + (ra - r0)*i/N; right.push(P(r, c - half(r))); left.unshift(P(r, c + half(r))); }
+    const start = c - half(r0), end = c + half(r0), next = 2*Math.PI*(k+1)/z - half(r0);
+    d += (k ? 'L' : 'M') + P(rf, start) + 'L' + right.join('L') + 'L' + left.join('L') + 'L' + P(rf, end);
+    d += `A${rf.toFixed(2)} ${rf.toFixed(2)} 0 0 1 ${P(rf, next)}`;
+  }
+  return { d: d + 'Z', rp, rb, ra, rf };
+}
+(function drawMesh(){
+  const svg = $('#mesh'); if (!svg) return;
+  const m = 14, z1 = 13, z2 = 21;
+  const g1 = gearPath(z1, m), g2 = gearPath(z2, m);
+  const cy = 250, x1 = 170, x2 = x1 + g1.rp + g2.rp, px = x1 + g1.rp;
+  const a = 20*Math.PI/180, L1 = 150, dx = Math.sin(a)*L1, dy = Math.cos(a)*L1; // line of action
+  // pressure angle is measured between the common tangent (vertical through P) and the line of action.
+  // Draw it above-left of P, where the line of action has cleared both gears' teeth.
+  const ar = 110, arc = `M${px} ${cy-ar} A${ar} ${ar} 0 0 0 ${(px-Math.sin(a)*ar).toFixed(1)} ${(cy-Math.cos(a)*ar).toFixed(1)}`;
+  const lab = (t, r) => [(px - Math.sin(t)*r).toFixed(1), (cy - Math.cos(t)*r).toFixed(1)];
+  const [ax, ay] = lab(a/2, ar + 16);
+  const hub = (r, hr) => `<circle r="${r}" fill="none" stroke="#7FF0D6" stroke-width="1.4"/><circle r="${hr}" fill="#0B2E2A" stroke="#7FF0D6" stroke-width="1.4"/><rect x="-3" y="${-hr-6}" width="6" height="7" fill="#7FF0D6"/>`;
+  svg.innerHTML = `
+  <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="6" stroke="#7FF0D6" stroke-opacity=".18" stroke-width="2"/></pattern></defs>
+  <g stroke="#7FF0D6" stroke-opacity=".35" fill="none" stroke-width="1">
+    <line x1="${x1-g1.ra-24}" y1="${cy}" x2="${x2+g2.ra+24}" y2="${cy}" stroke-dasharray="14 4 2 4"/>
+    <line x1="${x1}" y1="${cy-g1.ra-24}" x2="${x1}" y2="${cy+g1.ra+24}" stroke-dasharray="14 4 2 4"/>
+    <line x1="${x2}" y1="${cy-g2.ra-24}" x2="${x2}" y2="${cy+g2.ra+24}" stroke-dasharray="14 4 2 4"/>
+  </g>
+  <g transform="translate(${x1} ${cy})"><g id="gA"><path d="${g1.d}" fill="url(#hatch)" stroke="#7FF0D6" stroke-width="1.8" stroke-linejoin="round"/>${hub(g1.rf*.55, 16)}</g></g>
+  <g transform="translate(${x2} ${cy})"><g id="gB"><path d="${g2.d}" fill="none" stroke="#7FF0D6" stroke-width="1.8" stroke-linejoin="round"/>${hub(g2.rf*.6, 22)}<circle r="${g2.rf*.82}" fill="none" stroke="#7FF0D6" stroke-opacity=".35" stroke-dasharray="3 5"/></g></g>
+  <g fill="none" stroke-width="1.3">
+    <circle cx="${x1}" cy="${cy}" r="${g1.rp}" stroke="#FFD447" stroke-dasharray="8 6"/>
+    <circle cx="${x2}" cy="${cy}" r="${g2.rp}" stroke="#FFD447" stroke-dasharray="8 6"/>
+    <circle cx="${x2}" cy="${cy}" r="${g2.ra}" stroke="#7FF0D6" stroke-opacity=".5" stroke-dasharray="2 4"/>
+    <line x1="${px-dx}" y1="${cy-dy}" x2="${px+dx}" y2="${cy+dy}" stroke="#FFD447"/>
+    <line x1="${px}" y1="${cy-140}" x2="${px}" y2="${cy+140}" stroke="#FFD447" stroke-opacity=".5"/>
+    <path d="${arc}" stroke="#FFD447"/>
+  </g>
+  <circle cx="${px}" cy="${cy}" r="4.5" fill="#FFD447"/>
+  <g stroke="#BFE3DA" stroke-width="1">
+    <line x1="${(x1-g1.rp*.7).toFixed(1)}" y1="${(cy+g1.rp*.7).toFixed(1)}" x2="70" y2="370"/>
+    <line x1="${(x2+g2.ra*.62).toFixed(1)}" y1="${(cy+g2.ra*.78).toFixed(1)}" x2="560" y2="412"/>
+  </g>
+  <g>
+    <text x="${ax}" y="${ay}" class="hlt" text-anchor="middle">20°</text>
+    <text x="${px}" y="${cy+162}" class="hlt" text-anchor="middle">Pitch point P</text>
+    <text x="${(px-dx-8).toFixed(1)}" y="${(cy-dy-2).toFixed(1)}" text-anchor="end">Line of action</text>
+    <text x="22" y="392">Pinion, 13 teeth</text>
+    <text x="22" y="418" class="hlt" style="font-weight:550">Pitch circle</text>
+    <text x="626" y="434" text-anchor="end">Addendum circle</text>
+    <text x="${x2}" y="${cy-g2.ra-22}" text-anchor="middle">Gear, 21 teeth</text>
+    <text x="320" y="${cy+g2.ra+66}" text-anchor="middle" class="minor">Module 14 (drawing units), pressure angle 20°, full-depth involute teeth</text>
+  </g>`;
+  const A = $('#gA'), B = $('#gB'), ratio = z1/z2, phaseB = 180 - 180/z2;
+  const set = t => { A.setAttribute('transform', `rotate(${t})`); B.setAttribute('transform', `rotate(${phaseB - t*ratio})`); };
+  set(0);
+  // Runs only while visible and while the user allows motion; reacts if the OS setting changes mid-visit.
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  let t = 0, last = 0, visible = true, raf = 0;
+  const run = () => { if (!raf && visible && !mq.matches) { last = 0; raf = requestAnimationFrame(tick); } };
+  function tick(now){
+    raf = 0;
+    if (!visible || mq.matches) return;
+    if (last) t += (now - last) * 0.012;
+    last = now; set(t); raf = requestAnimationFrame(tick);
+  }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; run(); }).observe(svg);
+  mq.addEventListener('change', run);
+  run();
+})();
+
+/* ---------- syllabus map ---------- */
+const YEARS = ['Year 1', 'Year 2', 'Year 3', 'Year 4'];
+const ROWS = [
+  { name: 'First year', sub: 'All branches', cells: [{ sems: 'Sem 1 and 2', live: [] }, null, null, null] },
+  { name: 'Mechanical', sub: 'ME', cells: ['fy', { sems: 'Sem 3 and 4', live: [] }, { sems: 'Sem 5 and 6', live: [{ name: 'Design of Machine Elements', meta: 'Units 3 and 4, 17 lectures', href: '#learn' }] }, { sems: 'Sem 7 and 8', live: [] }] },
+  { name: 'EEE', sub: 'Electrical and electronics', cells: ['fy', { sems: 'Sem 3 and 4', live: [] }, { sems: 'Sem 5 and 6', live: [] }, { sems: 'Sem 7 and 8', live: [] }] }
+];
+$('#map').innerHTML = '<div class="hd" role="columnheader">Branch</div>' + YEARS.map(y => `<div class="hd" role="columnheader">${y}</div>`).join('') +
+  ROWS.map((r, ri) => {
+    const lastRow = ri === ROWS.length - 1 ? ' last' : '';
+    return `<div class="rh${lastRow}" role="rowheader"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></div>` + r.cells.map((c, ci) => {
+      if (c === null) return `<div class="na${lastRow}" role="cell"></div>`;
+      if (c === 'fy') return `<div class="na${lastRow}" role="cell"><span>Common first year</span></div>`;
+      const inner = c.live.length
+        ? c.live.map(x => `<a class="live" href="${x.href}"><i>Live now</i><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></a>`).join('') + `<p style="margin:10px 0 0"><a class="vote" href="#join">Vote for the next ${esc(r.name)} subject</a></p>`
+        : `<span class="muted" style="font-size:14px;display:block;margin-bottom:8px">${esc(c.sems)}: coming soon</span><a class="vote" href="#join">Vote for this year</a>`;
+      return `<div class="cell${lastRow}" role="cell" data-year="${YEARS[ci]}">${inner}</div>`;
+    }).join('');
+  }).join('');
+
+/* ---------- course player ---------- */
+const thumb = l => `thumbs/${l.id}.jpg`;
+const inUnit = () => L.filter(l => l.unit === unit);
+function playlist(){
+  $('#playlist').innerHTML = inUnit().map(l => {
+    const st = watched.has(l.id) ? '<span class="tag ok">Watched</span>' : l.youtubeId ? '' : '<span class="tag up">Uploading</span>';
+    return `<li><button class="pl" data-id="${l.id}" ${current && current.id === l.id ? 'aria-current="true"' : ''}>
+      <span class="n">${l.part}</span><img src="${thumb(l)}" alt="" loading="lazy" width="112" height="63">
+      <span><b>${esc(l.short)}</b><small>${esc(l.duration)} ${st}</small></span></button></li>`;
+  }).join('');
+}
+function show(id, play){
+  const l = L.find(x => x.id === id); if (!l) return;
+  if (l.unit !== unit) { unit = l.unit; tabs(); }
+  current = l;
+  const vid = $('#vid');
+  if (l.youtubeId && play) {
+    vid.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.youtubeId)}?rel=0&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(l.title)}"></iframe>`;
+  } else if (l.youtubeId) {
+    vid.innerHTML = `<button class="poster" id="poster" aria-label="Play ${esc(l.title)}"><img src="${thumb(l)}" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#0E2622"/></svg></span></button>`;
+    $('#poster').onclick = () => show(l.id, true);
+  } else {
+    vid.innerHTML = `<div class="soon"><img src="${thumb(l)}" alt=""><div><b>Uploading this week</b><p>This lecture is recorded and waiting for YouTube. <a href="#join">Make an account</a> and we'll email you when it goes live.</p></div></div>`;
+  }
+  $('#partno').textContent = `Unit ${l.unit}, Part ${l.part}. ${l.duration} min`;
+  $('#nowtitle').textContent = l.title;
+  $('#topics').innerHTML = l.topics.map(t => `<li>${esc(t)}</li>`).join('');
+  const w = watched.has(l.id);
+  $('#mark').textContent = w ? 'Watched' : 'Mark as watched';
+  $('#mark').setAttribute('aria-pressed', w);
+  const nx = L[L.indexOf(l) + 1];
+  $('#nextbtn').hidden = !nx;
+  const yt = $('#ytlink');
+  yt.hidden = !l.youtubeId;
+  if (l.youtubeId) { yt.href = `https://www.youtube.com/watch?v=${encodeURIComponent(l.youtubeId)}`; yt.setAttribute('aria-label', `Watch ${l.title} on YouTube (opens in a new tab)`); }
+  $('#copied').textContent = '';
+  playlist();
+}
+function tabs(){
+  document.querySelectorAll('.unit').forEach(b => {
+    const on = +b.dataset.u === unit;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+  });
+}
+const unitTabs = [...document.querySelectorAll('.unit')];
+unitTabs.forEach((b, i) => {
+  b.onclick = () => { unit = +b.dataset.u; tabs(); show(inUnit()[0].id); };
+  b.onkeydown = e => { // arrow keys move between tabs (WAI-ARIA tabs pattern)
+    const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: unitTabs.length - 1 - i }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    const t = unitTabs[(i + k + unitTabs.length) % unitTabs.length];
+    t.focus(); t.click();
+  };
+});
+$('#share').onclick = async () => {
+  if (!current) return;
+  const url = location.origin + location.pathname + '#' + current.id;
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove();
+  }
+  $('#copied').textContent = ok ? 'Link copied' : url;
+};
+$('#playlist').addEventListener('click', e => {
+  const b = e.target.closest('.pl'); if (!b) return;
+  show(b.dataset.id, true);
+  if (innerWidth < 1000) $('#vid').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+});
+$('#mark').onclick = () => {
+  if (!current) return;
+  watched.has(current.id) ? watched.delete(current.id) : watched.add(current.id);
+  store.set('fel_watched', [...watched]);
+  const w = watched.has(current.id);
+  $('#mark').textContent = w ? 'Watched' : 'Mark as watched';
+  $('#mark').setAttribute('aria-pressed', w);
+  playlist(); dash();
+};
+$('#nextbtn').onclick = () => { const nx = L[L.indexOf(current) + 1]; if (nx) show(nx.id, true); };
+
+/* ---------- notes ---------- */
+const NOTES = [
+  ['DME_U3_U4_MCQ_Theory_Notes.pdf', 'MCQ theory notes', 'Units 3 and 4. Facts and common traps for the objective section.', 3, true],
+  ['DME_U3_U4_Theory_for_Numericals.pdf', 'Theory for numericals', 'Every formula in the order you apply it.', 3],
+  ['DME_DHB_Formula_Locator.pdf', 'DDHB formula locator', 'Which page of the Design Data Handbook each formula is on.', 2],
+  ['DME_Unit3_Solved_Numericals.pdf', 'Unit 3 solved numericals', 'Spur, helical and bevel gear problems, worked step by step.', 23],
+  ['DME_Unit3_Unit4_All_Numericals_from_Slides.pdf', 'All 29 slide numericals', 'Summary sheet plus the original solutions. 14.6 MB.', 189],
+  ['DME_Short_Notes_Spur_Gears.pdf', 'Short notes: spur gears', 'Department short notes.', 4],
+  ['DME_Short_Notes_Helical_Bevel_Gears.pdf', 'Short notes: helical and bevel', 'Department short notes.', 3]];
+$('#shelf').innerHTML = NOTES.map(([f, t, s, p, key]) => `<a class="nt${key ? ' key' : ''}" href="materials/${f}" target="_blank" rel="noopener">
+  <span class="pg">${p}<small>${p === 1 ? 'page' : 'pages'}</small></span><b>${esc(t)}</b><p>${esc(s)}</p><span class="open">Open PDF</span></a>`).join('');
+
+/* ---------- interests ---------- */
+const INTERESTS = ['First-year subjects', 'Mechanical subjects', 'EEE subjects', 'DME', 'GATE ME', 'GATE CS / DA', 'Core placements', 'Software placements', 'Internships', 'Robotics', 'CAD / CAE', 'Higher studies', 'Notes and PYQs'];
+$('#chips').innerHTML = INTERESTS.map(i => `<button type="button" class="chip" aria-pressed="false">${esc(i)}</button>`).join('');
+$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+
+/* ---------- dashboard ---------- */
+function dash(){
+  const p = profile;
+  $('#profile').innerHTML = p
+    ? `<div class="av">${esc((p.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><h3>${esc(p.name)}</h3><p>${esc(p.email)}</p>
+       <div class="kv"><div><span>College</span>${esc(p.college || 'Not set')}</div><div><span>Branch</span>${esc(p.branch || 'Not set')}</div><div><span>Semester</span>${esc(p.semester || 'Not set')}</div></div>
+       <div class="chips">${(p.interests || []).map(i => `<span class="chip on">${esc(i)}</span>`).join('')}</div>`
+    : `<div class="av">?</div><h3>Guest learner</h3><p>Your progress is saved in this browser only. Make a free account to keep it on every device.</p><a class="btn btn-teal" href="#join">Make a free account</a>`;
+  const done = L.filter(l => watched.has(l.id)), hrs = done.reduce((s, l) => s + secs(l), 0) / 3600;
+  $('#kpis').innerHTML = [[`${done.length}/${L.length}`, 'lectures watched'], [hrs.toFixed(1) + ' h', 'learning time'], [Math.round(done.length / (L.length || 1) * 100) + '%', 'of DME done']]
+    .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#progress').innerHTML = [[3, 'Unit 3: Gears'], [4, 'Unit 4: Springs and bearings']].map(([u, n]) => {
+    const all = L.filter(l => l.unit === u), d = all.filter(l => watched.has(l.id)).length;
+    return `<div class="prog"><div class="lb"><span>${n}</span><span>${d} of ${all.length}</span></div><div class="track"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></div></div>`;
+  }).join('');
+  const next = L.filter(l => !watched.has(l.id)).slice(0, 3);
+  $('#nextup').innerHTML = next.length
+    ? next.map(l => `<button class="nx" data-id="${l.id}"><img src="${thumb(l)}" alt=""><span><b>${esc(l.short)}</b><br><small>Unit ${l.unit}, Part ${l.part}. ${esc(l.duration)}</small></span></button>`).join('')
+    : '<p class="muted">You have watched every DME lecture. Vote for the next subject in your account.</p>';
+}
+$('#nextup').addEventListener('click', e => { const c = e.target.closest('.nx'); if (c) { location.hash = '#' + c.dataset.id; } });
+
+/* ---------- routing ---------- */
+function route(){
+  const h = location.hash;
+  const isDash = h === '#dashboard';
+  $('#home').hidden = isDash; $('#dashview').hidden = !isDash;
+  $('#navdash').classList.toggle('on', isDash);
+  $('#mnav').classList.remove('show'); $('#menu').setAttribute('aria-expanded', 'false');
+  if (isDash) { dash(); scrollTo(0, 0); return; }
+  if (/^#U[34]P\d$/.test(h)) { show(h.slice(1)); $('#learn').scrollIntoView(); return; }
+  if (h && h !== '#top') { const el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView(); }
+}
+addEventListener('hashchange', route);
+$('#menu').onclick = () => { const o = $('#mnav').classList.toggle('show'); $('#menu').setAttribute('aria-expanded', o); };
+
+/* ---------- accounts (Supabase) ---------- */
+const msg = (t, ok) => { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+let sb = null;
+async function client(){
+  if (!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)) return null;
+  if (!sb) { const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'); sb = mod.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY); }
+  return sb;
+}
+const form = () => ({
+  name: $('#nm').value.trim(), email: $('#em').value.trim().toLowerCase(), college: $('#cl').value.trim(),
+  branch: $('#br').value, semester: $('#sm').value, heard_from: $('#hd').value, next_subject: $('#nx').value.trim(),
+  interests: [...document.querySelectorAll('#chips .chip[aria-pressed=true]')].map(c => c.textContent), consent: $('#ok').checked
+});
+const back = '#dashboard';
+$('#gbtn').onclick = async () => {
+  const c = await client();
+  if (!c) { msg('Accounts open in a few days. Every lecture and PDF is already free to use without one.', false); return; }
+  if (!$('#ok').checked) { msg('Tick the box to let us save your details, then continue.', false); return; }
+  store.set('fel_pending', form());
+  await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + back } });
+};
+$('#signup').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = form();
+  if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email)) { msg('Enter your name and a valid email address.', false); return; }
+  if (!d.consent) { msg('Tick the box to let us save your details, then create your account.', false); return; }
+  const c = await client();
+  if (!c) { msg('Accounts open in a few days, so nothing was saved yet. Every lecture and PDF is already free to use.', false); return; }
+  const { error } = await c.from('students').insert(d);
+  if (error && error.code !== '23505') { msg('Your account could not be saved. Check your connection and try again.', false); return; }
+  await c.auth.signInWithOtp({ email: d.email, options: { emailRedirectTo: location.origin + location.pathname + back } });
+  profile = d; store.set('fel_profile', d);
+  msg(`Account created. Check ${d.email} for your sign-in link.`, true);
+});
+(async () => { // after Google or email-link sign-in, save the profile
+  const c = await client(); if (!c) return;
+  const { data } = await c.auth.getSession(); const u = data && data.session && data.session.user; if (!u) return;
+  const p = store.get('fel_pending', null); store.set('fel_pending', null);
+  const row = Object.assign({ name: (u.user_metadata && u.user_metadata.full_name) || '', interests: [], consent: true }, p || {}, { email: u.email, user_id: u.id });
+  await c.from('students').upsert(row, { onConflict: 'email' });
+  const { data: me } = await c.from('students').select('*').eq('email', u.email).maybeSingle();
+  profile = me || row; store.set('fel_profile', profile); dash();
+})();
+
+show(L[0].id); route();
+})();

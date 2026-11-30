@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Engg Lectures: syllabus-wise engineering lectures, free</title>
+<meta name="description" content="Free animated engineering lectures, solved numericals and short notes for first year, Mechanical and EEE. Now live: Design of Machine Elements, Units 3 and 4.">
+<meta name="theme-color" content="#0b2e2a">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='48' fill='%230b2e2a'/%3E%3Cpath fill='%237ff0d6' fill-rule='evenodd' d='M-6-40h12l2 9 6 3 8-5 8 8-5 8 3 6 9 2v12l-9 2-3 6 5 8-8 8-8-5-6 3-2 9h-12l-2-9-6-3-8 5-8-8 5-8-3-6-9-2v-12l9-2 3-6-5-8 8-8 8 5 6-3zM0-12a12 12 0 1 0 0 24a12 12 0 1 0 0-24z'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap navin">
+    <a class="brand" href="#top" aria-label="Free Engg Lectures home">
+      <svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M-6-44h12l2 10 7 3 9-6 9 9-6 9 3 7 10 2v12l-10 2-3 7 6 9-9 9-9-6-7 3-2 10h-12l-2-10-7-3-9 6-9-9 6-9-3-7-10-2v-12l10-2 3-7-6-9 9-9 9 6 7-3zM0-13a13 13 0 1 0 0 26a13 13 0 1 0 0-26z"/></svg>
+      <span>Free Engg<br>Lectures</span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#courses">Courses</a>
+      <a href="#learn">Watch DME</a>
+      <a href="#notes">Notes</a>
+      <a href="#dashboard" id="navdash">My learning</a>
+    </nav>
+    <a class="btn btn-hl navjoin" href="#join">Join free</a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile">
+    <a href="#courses">Courses</a><a href="#learn">Watch DME</a><a href="#notes">Notes</a><a href="#dashboard">My learning</a><a href="#join">Join free</a>
+  </nav>
+</header>
+
+<main id="main">
+<div id="home">
+
+<!-- HERO: the subject itself, a meshing gear pair from Unit 3 Part 1 -->
+<section class="stage">
+  <div class="wrap stagein">
+    <div class="pitch">
+      <h1>Your syllabus, taught properly. Free.</h1>
+      <p class="lede">Animated lectures, solved numericals and short notes for first year, Mechanical and EEE. Watch without an account. No paywall, ever.</p>
+      <div class="cta">
+        <a class="btn btn-hl" href="#U3P1">Start DME Unit 3</a>
+        <a class="btn btn-ghost" href="#courses">Find your subject</a>
+      </div>
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <figure class="drawing" aria-label="Animated drawing of a pinion meshing with a gear, labelled with pitch circles, addendum circle and a 20 degree pressure angle">
+      <svg id="mesh" viewBox="0 40 640 450" aria-hidden="true"></svg>
+      <figcaption>This drawing is Unit 3, Part 1. <a href="#U3P1">Watch the lecture</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- SYLLABUS MAP -->
+<section class="sec paper" id="courses">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Find your subject</h2>
+      <p>Pick your branch and year. Subjects go live one at a time, in the order students vote for them.</p>
+    </div>
+    <div class="map" id="map" role="table" aria-label="Subjects by branch and year"></div>
+  </div>
+</section>
+
+<!-- COURSE PLAYER -->
+<section class="sec studio" id="learn">
+  <div class="wrap">
+    <div class="course">
+      <div class="coursehead">
+        <p class="crumb">Mechanical <span aria-hidden="true">/</span> Year 3 <span aria-hidden="true">/</span> Semester 5</p>
+        <h2>Design of Machine Elements</h2>
+        <p class="code">UE24ME352A, Units 3 and 4. Lectures follow the department slides and the Design Data Handbook.</p>
+      </div>
+      <div class="units" role="tablist" aria-label="Units">
+        <button role="tab" class="unit" id="tab3" data-u="3" aria-selected="true" aria-controls="playlist">Unit 3<span>Gears</span></button>
+        <button role="tab" class="unit" id="tab4" data-u="4" aria-selected="false" aria-controls="playlist" tabindex="-1">Unit 4<span>Springs and bearings</span></button>
+      </div>
+    </div>
+    <div class="player">
+      <div class="screen">
+        <div class="vid" id="vid"></div>
+        <div class="vidlinks">
+          <a id="ytlink" href="https://www.youtube.com/@freeengglectures" target="_blank" rel="noopener">Watch on YouTube</a>
+          <button type="button" id="share">Copy link to this lecture</button>
+          <span class="copied" id="copied" role="status" aria-live="polite"></span>
+        </div>
+        <div class="nowinfo">
+          <p class="partno" id="partno"></p>
+          <h3 id="nowtitle"></h3>
+          <ul class="topics" id="topics"></ul>
+          <div class="nowact">
+            <button class="btn btn-teal" id="mark">Mark as watched</button>
+            <button class="btn btn-line" id="nextbtn">Next lecture</button>
+          </div>
+        </div>
+      </div>
+      <ol class="playlist" id="playlist" aria-label="Lectures in this unit"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- NOTES -->
+<section class="sec paper" id="notes">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>DME notes</h2>
+      <p>Free PDFs for Units 3 and 4. Open them in your browser or save them for the exam hall walk.</p>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+</section>
+
+<!-- HOW IT'S MADE -->
+<section class="sec how">
+  <div class="wrap howin">
+    <h2>How these lectures are made</h2>
+    <div class="howtext">
+      <p>Each lecture starts from the course slides and the solved numericals. We script every step, animate it, and narrate it with an AI voice so that a full unit can go up in days instead of a semester.</p>
+      <p>Free Engg Lectures is a student-led project by Tejas Gouda at PES University. If a step is wrong or too fast, tell us and the next version gets fixed.</p>
+      <a class="btn btn-line" href="https://tally.so/r/OQ7bVA" target="_blank" rel="noopener">Report a mistake or send feedback</a>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="sec paper" id="join">
+  <div class="wrap joinin">
+    <div class="joincopy">
+      <h2>Make a free account</h2>
+      <p>Watching never needs an account. Make one to keep your progress across devices and vote for the next subject we record.</p>
+      <ul class="perks">
+        <li>Track what you have watched in every unit</li>
+        <li>Get told when your subject goes live</li>
+        <li>Vote on what gets recorded next</li>
+      </ul>
+    </div>
+    <form class="card form" id="signup" novalidate>
+      <button type="button" class="btn btn-google" id="gbtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continue with Google
+      </button>
+      <p class="or"><span>or with email</span></p>
+      <div class="row">
+        <label class="f">Full name<input id="nm" autocomplete="name" required></label>
+        <label class="f">Email<input id="em" type="email" autocomplete="email" required></label>
+      </div>
+      <div class="row">
+        <label class="f">College<input id="cl" placeholder="PES University" autocomplete="organization"></label>
+        <label class="f">Branch<select id="br"><option value="">Choose</option><option>Mechanical</option><option>EEE</option><option>First year</option><option>CSE</option><option>ECE</option><option>Other</option></select></label>
+      </div>
+      <div class="row">
+        <label class="f">Semester<select id="sm"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label class="f">How you found us<select id="hd"><option value="">Choose</option><option>YouTube</option><option>WhatsApp group</option><option>Friend</option><option>Instagram</option><option>Google</option><option>Other</option></select></label>
+      </div>
+      <fieldset class="f">
+        <legend>What are you preparing for?</legend>
+        <div class="chips" id="chips"></div>
+      </fieldset>
+      <label class="f">Which subject should we record next?<input id="nx" placeholder="e.g. Heat Transfer, Control Systems"></label>
+      <label class="consent"><input type="checkbox" id="ok"> Save my details so Free Engg Lectures can email me about new lectures. I can ask for deletion any time.</label>
+      <button class="btn btn-teal wide" type="submit">Create free account</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</div>
+
+<!-- DASHBOARD VIEW (#dashboard) -->
+<div id="dashview" hidden>
+  <section class="sec paper dash">
+    <div class="wrap">
+      <div class="sechead"><h2>My learning</h2><p>Progress is saved in this browser. Make an account to keep it everywhere.</p></div>
+      <div class="dashgrid">
+        <div class="card profile" id="profile"></div>
+        <div class="dashmain">
+          <div class="kpis" id="kpis"></div>
+          <div class="card"><h3>Design of Machine Elements</h3><div id="progress"></div></div>
+          <div class="card"><h3>Up next</h3><div id="nextup"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap footin">
+    <span>Free Engg Lectures. Free for every student, always.</span>
+    <span class="flinks"><a href="https://www.youtube.com/@freeengglectures" target="_blank" rel="noopener">YouTube channel</a><a href="https://tally.so/r/OQ7bVA" target="_blank" rel="noopener">Feedback</a><a href="#join">Join free</a></span>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="lectures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
