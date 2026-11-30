@@ -12,7 +12,9 @@ const store = {
 const secs = l => { const [m, s] = l.duration.split(':').map(Number); return m*60 + s; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let watched = new Set(store.get('fel_watched', []));
-let profile = store.get('fel_profile', null);
+// Only trust the cached profile while a Supabase session is stored; it's re-checked once the client loads.
+const hasSession = () => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) { return false; } };
+let profile = hasSession() ? store.get('fel_profile', null) : null;
 let unit = 3, current = null;
 // Videos and PDFs unlock once the visitor has signed up on this device (or signed in by email link).
 const isIn = () => !!profile;
@@ -233,7 +235,8 @@ function dash(){
   $('#profile').innerHTML = p
     ? `<div class="av">${esc((p.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><h3>${esc(p.name)}</h3><p>${esc(p.email)}</p>
        <div class="kv"><div><span>College</span>${esc(p.college || 'Not set')}</div><div><span>Branch</span>${esc(p.branch || 'Not set')}</div><div><span>Semester</span>${esc(p.semester || 'Not set')}</div></div>
-       <div class="chips">${(p.interests || []).map(i => `<span class="chip on">${esc(i)}</span>`).join('')}</div>`
+       <div class="chips">${(p.interests || []).map(i => `<span class="chip on">${esc(i)}</span>`).join('')}</div>
+       <button class="btn btn-line" type="button" data-logout style="margin-top:18px">Log out</button>`
     : `<div class="av">?</div><h3>Guest learner</h3><p>Make a free account to unlock every lecture and PDF. Your progress is saved in this browser.</p><a class="btn btn-teal" href="#join">Make a free account</a>`;
   const done = L.filter(l => watched.has(l.id)), hrs = done.reduce((s, l) => s + secs(l), 0) / 3600;
   $('#kpis').innerHTML = [[`${done.length}/${L.length}`, 'lectures watched'], [hrs.toFixed(1) + ' h', 'learning time'], [Math.round(done.length / (L.length || 1) * 100) + '%', 'of DME done']]
@@ -263,8 +266,13 @@ function route(){
 addEventListener('hashchange', route);
 $('#menu').onclick = () => { const o = $('#mnav').classList.toggle('show'); $('#menu').setAttribute('aria-expanded', o); };
 
-/* ---------- accounts (Supabase) ---------- */
-const msg = (t, ok) => { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+/* ---------- accounts (Supabase: email + password) ---------- */
+const say = (id, t, ok) => { const m = $(id); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+const msg = (t, ok) => say('#msg', t, ok);
+const validEmail = s => /^\S+@\S+\.\S+$/.test(s);
+const here = () => location.origin + location.pathname;
+// Read before the Supabase client strips the tokens from the URL.
+const recovering = /type=recovery/.test(location.hash);
 let sb = null;
 async function client(){
   if (!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY)) return null;
@@ -276,43 +284,121 @@ const form = () => ({
   branch: $('#br').value, semester: $('#sm').value, heard_from: $('#hd').value, next_subject: $('#nx').value.trim(),
   interests: [...document.querySelectorAll('#chips .chip[aria-pressed=true]')].map(c => c.textContent), consent: $('#ok').checked
 });
-const back = '#dashboard';
-// Save the profile on this device and unlock videos and PDFs. jump: take them back to the lecture they were on.
+// Which account form shows: 'signup', 'login' or 'setpw' (new password after a reset link).
+function mode(m){
+  ['signup', 'login', 'setpw'].forEach(x => { $('#' + x).hidden = x !== m; });
+  $('.authtabs').hidden = m === 'setpw';
+  document.querySelectorAll('.atab').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
+}
+document.querySelectorAll('.atab').forEach(b => { b.onclick = () => mode(b.dataset.mode); });
+// Signed in: the join section becomes a welcome card, and the header button goes to My learning.
+function joinView(){
+  const p = profile;
+  $('#joinout').hidden = !!p; $('#welcome').hidden = !p;
+  const first = p ? (p.name || '').trim().split(/\s+/)[0] || 'there' : '';
+  const nj = $('.navjoin'); nj.textContent = p ? `Hi, ${first}` : 'Join free'; nj.href = p ? '#dashboard' : '#join';
+  document.querySelectorAll('.joinlink').forEach(a => { a.hidden = !!p; });
+  if (!p) return;
+  $('#whello').textContent = `Welcome, ${first}`;
+  const nx = L.find(l => l.youtubeId && !watched.has(l.id)), go = $('#wgo');
+  if (nx) { go.textContent = watched.size ? `Continue: Unit ${nx.unit}, Part ${nx.part}` : 'Start watching'; go.href = '#' + nx.id; }
+  else { go.textContent = 'Watch DME'; go.href = '#learn'; }
+}
+// Signed in: unlock videos and PDFs and show the welcome card. jump: scroll to it.
 function unlock(p, jump){
   profile = p; store.set('fel_profile', p);
-  shelf(); dash();
+  shelf(); dash(); joinView();
   if (current) show(current.id);
-  if (jump) setTimeout(() => $('#learn').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 900);
+  if (jump) setTimeout(() => $('#join').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 50);
+}
+function lock(){
+  profile = null; try { localStorage.removeItem('fel_profile'); } catch (e) {}
+  shelf(); dash(); joinView(); mode('signup');
+  if (current) show(current.id);
+}
+// The student's row in `students`, created from the sign-up details if it doesn't exist yet.
+async function loadProfile(c, u){
+  const { data: me } = await c.from('students').select('*').eq('email', u.email).maybeSingle();
+  if (me) { if (!me.user_id) await c.from('students').update({ user_id: u.id }).eq('email', u.email); return me; }
+  const meta = u.user_metadata || {};
+  const row = Object.assign({ name: meta.full_name || meta.name || u.email.split('@')[0], interests: [], consent: true }, store.get('fel_pending', null) || {}, { email: u.email, user_id: u.id });
+  await c.from('students').upsert(row, { onConflict: 'email' });
+  return row;
+}
+// Disable the submit button while a request runs, so a double tap doesn't send twice.
+async function busy(e, fn){
+  const b = e.submitter || e.target.querySelector('[type=submit]'); if (b) b.disabled = true;
+  try { await fn(); } catch (err) { console.error(err); } finally { if (b) b.disabled = false; }
 }
 $('#gbtn').onclick = async () => {
   const c = await client();
   if (!c) { msg('Sign-up is unavailable for a moment. Try again in a few minutes.', false); return; }
   if (!$('#ok').checked) { msg('Tick the box to let us save your details, then continue.', false); return; }
   store.set('fel_pending', form());
-  await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + back } });
+  await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here() } });
 };
-$('#signup').addEventListener('submit', async e => {
-  e.preventDefault();
-  const d = form();
-  if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email)) { msg('Enter your name and a valid email address.', false); return; }
-  if (!d.consent) { msg('Tick the box to let us save your details, then create your account.', false); return; }
+$('#signup').addEventListener('submit', e => { e.preventDefault(); busy(e, async () => {
+  const d = form(), pw = $('#pw').value;
+  if (!d.name || !validEmail(d.email)) return msg('Enter your name and a valid email address.', false);
+  if (pw.length < 8) return msg('Choose a password of at least 8 characters.', false);
+  if (!d.consent) return msg('Tick the box to let us save your details, then sign up.', false);
   const c = await client();
-  if (!c) { msg('Sign-up is unavailable for a moment, so nothing was saved. Try again in a few minutes.', false); return; }
-  const { error } = await c.from('students').insert(d);
-  // 23505 = this email already signed up (e.g. on another device): let them in.
-  if (error && error.code !== '23505') { msg('Your account could not be saved. Check your connection and try again.', false); return; }
-  try { await c.auth.signInWithOtp({ email: d.email, options: { emailRedirectTo: location.origin + location.pathname + back } }); } catch (e2) {}
-  msg("You're in. Every lecture and PDF is now unlocked.", true);
-  unlock(d, true);
-});
-(async () => { // after Google or email-link sign-in, save the profile
+  if (!c) return msg('Sign-up is unavailable for a moment, so nothing was saved. Try again in a few minutes.', false);
+  const { data, error } = await c.auth.signUp({ email: d.email, password: pw, options: { data: { full_name: d.name }, emailRedirectTo: here() } });
+  const exists = (error && /registered|exists/i.test(error.message)) || (data && data.user && data.user.identities && data.user.identities.length === 0);
+  if (exists) {
+    mode('login'); $('#lem').value = d.email; $('#lpw').focus();
+    return say('#lmsg', 'This email already has an account. Log in, or tap "Forgot password?" if you never set one.', false);
+  }
+  if (error) return msg(/password/i.test(error.message) ? error.message : 'Your account could not be created. Check your connection and try again.', false);
+  if (data.session) {
+    const row = Object.assign({}, d, { user_id: data.user.id });
+    await c.from('students').upsert(row, { onConflict: 'email' });
+    $('#pw').value = '';
+    unlock(row, true);
+  } else { // the project asks people to confirm their email first
+    store.set('fel_pending', d);
+    await c.from('students').insert(d);
+    msg(`Almost done. Open the link we emailed to ${d.email} to finish signing up.`, true);
+  }
+}); });
+$('#login').addEventListener('submit', e => { e.preventDefault(); busy(e, async () => {
+  const em = $('#lem').value.trim().toLowerCase(), pw = $('#lpw').value;
+  if (!validEmail(em) || !pw) return say('#lmsg', 'Enter your email and password.', false);
+  const c = await client();
+  if (!c) return say('#lmsg', 'Log-in is unavailable for a moment. Try again in a few minutes.', false);
+  const { data, error } = await c.auth.signInWithPassword({ email: em, password: pw });
+  if (error) return say('#lmsg', /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : 'Wrong email or password.', false);
+  $('#lpw').value = ''; say('#lmsg', '', true);
+  unlock(await loadProfile(c, data.user), true);
+}); });
+$('#forgot').onclick = async () => {
+  const em = $('#lem').value.trim().toLowerCase();
+  if (!validEmail(em)) { say('#lmsg', 'Type your email above, then tap "Forgot password?".', false); $('#lem').focus(); return; }
   const c = await client(); if (!c) return;
-  const { data } = await c.auth.getSession(); const u = data && data.session && data.session.user; if (!u) return;
-  const p = store.get('fel_pending', null); store.set('fel_pending', null);
-  const row = Object.assign({ name: (u.user_metadata && u.user_metadata.full_name) || '', interests: [], consent: true }, p || {}, { email: u.email, user_id: u.id });
-  await c.from('students').upsert(row, { onConflict: 'email' });
-  const { data: me } = await c.from('students').select('*').eq('email', u.email).maybeSingle();
-  unlock(me || row, false);
+  const { error } = await c.auth.resetPasswordForEmail(em, { redirectTo: here() });
+  say('#lmsg', error ? 'The reset email could not be sent right now. Try again in an hour.' : `If ${em} has an account, a reset link is on its way. Check spam too.`, !error);
+};
+$('#setpw').addEventListener('submit', e => { e.preventDefault(); busy(e, async () => {
+  const pw = $('#npw').value;
+  if (pw.length < 8) return say('#smsg', 'Use at least 8 characters.', false);
+  const c = await client();
+  const { data, error } = await c.auth.updateUser({ password: pw });
+  if (error) return say('#smsg', 'The password could not be saved. Open the reset link from your email again.', false);
+  $('#npw').value = '';
+  unlock(await loadProfile(c, data.user), true);
+}); });
+async function logout(){ const c = await client(); if (c) await c.auth.signOut(); lock(); }
+$('#logout').onclick = logout;
+$('#profile').addEventListener('click', e => { if (e.target.closest('[data-logout]')) logout(); });
+joinView();
+(async () => { // restore the session on page load (also after a confirmation, reset or Google link)
+  const c = await client(); if (!c) return;
+  const { data } = await c.auth.getSession(); const u = data && data.session && data.session.user;
+  if (!u) { if (profile) lock(); return; }
+  unlock(await loadProfile(c, u), false);
+  store.set('fel_pending', null);
+  if (recovering) { $('#joinout').hidden = false; $('#welcome').hidden = true; mode('setpw'); $('#join').scrollIntoView(); $('#npw').focus(); }
 })();
 
 show(L[0].id); route();

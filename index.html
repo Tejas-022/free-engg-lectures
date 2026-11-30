@@ -29,7 +29,7 @@
     <button class="menu" id="menu" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
   </div>
   <nav class="mnav" id="mnav" aria-label="Mobile">
-    <a href="#courses">Courses</a><a href="#learn">Watch DME</a><a href="#notes">Notes</a><a href="#dashboard">My learning</a><a href="#join">Join free</a>
+    <a href="#courses">Courses</a><a href="#learn">Watch DME</a><a href="#notes">Notes</a><a href="#dashboard">My learning</a><a class="joinlink" href="#join">Join free</a>
   </nav>
 </header>
 
@@ -128,7 +128,7 @@
 
 <!-- JOIN -->
 <section class="sec paper" id="join">
-  <div class="wrap joinin">
+  <div class="wrap joinin" id="joinout">
     <div class="joincopy">
       <h2>Make a free account</h2>
       <p>Sign up once to unlock every lecture and PDF. It's free and takes a minute.</p>
@@ -138,6 +138,11 @@
         <li>Get told when your subject goes live</li>
         <li>Vote on what gets recorded next</li>
       </ul>
+    </div>
+    <div class="authbox">
+    <div class="authtabs" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="atab" data-mode="signup" aria-selected="true" aria-controls="signup">Sign up</button>
+      <button type="button" role="tab" class="atab" data-mode="login" aria-selected="false" aria-controls="login">Log in</button>
     </div>
     <form class="card form" id="signup" novalidate>
       <button type="button" class="btn btn-google" id="gbtn" hidden>
@@ -149,6 +154,7 @@
         <label class="f">Full name<input id="nm" autocomplete="name" required></label>
         <label class="f">Email<input id="em" type="email" autocomplete="email" required></label>
       </div>
+      <label class="f">Password<input id="pw" type="password" autocomplete="new-password" minlength="8" required><small class="hint">At least 8 characters. You'll use it to log in next time.</small></label>
       <div class="row">
         <label class="f">College<input id="cl" placeholder="PES University" autocomplete="organization"></label>
         <label class="f">Branch<select id="br"><option value="">Choose</option><option>Mechanical</option><option>EEE</option><option>First year</option><option>CSE</option><option>ECE</option><option>Other</option></select></label>
@@ -166,6 +172,33 @@
       <button class="btn btn-teal wide" type="submit">Sign up and unlock</button>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </form>
+    <form class="card form" id="login" novalidate hidden>
+      <label class="f">Email<input id="lem" type="email" autocomplete="email" required></label>
+      <label class="f">Password<input id="lpw" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-teal wide" type="submit">Log in</button>
+      <button type="button" class="linkbtn" id="forgot">Forgot password?</button>
+      <p class="msg" id="lmsg" role="status" aria-live="polite"></p>
+    </form>
+    <form class="card form" id="setpw" novalidate hidden>
+      <h3 class="formtitle">Set a new password</h3>
+      <label class="f">New password<input id="npw" type="password" autocomplete="new-password" minlength="8" required><small class="hint">At least 8 characters.</small></label>
+      <button class="btn btn-teal wide" type="submit">Save password</button>
+      <p class="msg" id="smsg" role="status" aria-live="polite"></p>
+    </form>
+    </div>
+  </div>
+  <div class="wrap" id="welcome" hidden>
+    <div class="card welcome">
+      <p class="wnote">You're signed in</p>
+      <h2 id="whello">Welcome</h2>
+      <p>Every lecture and PDF is unlocked. Your account remembers you on this device, and you can log in on any other with your email and password.</p>
+      <div class="wact">
+        <a class="btn btn-hl" id="wgo" href="#learn">Start watching</a>
+        <a class="btn btn-line" href="#notes">Open the notes</a>
+        <a class="btn btn-line" href="#dashboard">My learning</a>
+        <button class="btn btn-line" type="button" id="logout">Log out</button>
+      </div>
+    </div>
   </div>
 </section>
 </div>
@@ -174,7 +207,7 @@
 <div id="dashview" hidden>
   <section class="sec paper dash">
     <div class="wrap">
-      <div class="sechead"><h2>My learning</h2><p>Progress is saved in this browser. Make an account to keep it everywhere.</p></div>
+      <div class="sechead"><h2>My learning</h2><p>Your lectures, progress and what to watch next.</p></div>
       <div class="dashgrid">
         <div class="card profile" id="profile"></div>
         <div class="dashmain">
@@ -191,7 +224,7 @@
 <footer class="foot">
   <div class="wrap footin">
     <span>Free Engg Lectures. Free for every student, always.</span>
-    <span class="flinks"><a href="https://www.youtube.com/@freeengglectures" target="_blank" rel="noopener">YouTube channel</a><a href="https://tally.so/r/OQ7bVA" target="_blank" rel="noopener">Feedback</a><a href="#join">Join free</a></span>
+    <span class="flinks"><a href="https://www.youtube.com/@freeengglectures" target="_blank" rel="noopener">YouTube channel</a><a href="https://tally.so/r/OQ7bVA" target="_blank" rel="noopener">Feedback</a><a class="joinlink" href="#join">Join free</a></span>
   </div>
 </footer>
 

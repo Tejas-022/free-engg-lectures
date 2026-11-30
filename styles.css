@@ -192,6 +192,19 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .chip[aria-pressed=true],.chip.on{background:var(--stage);border-color:var(--stage);color:#fff}
 .consent{display:flex;gap:10px;font-size:14px;color:var(--muted);align-items:flex-start}
 .consent input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--teal)}
+.authbox{min-width:0}
+.authtabs{display:flex;gap:4px;background:var(--paper2);padding:5px;border-radius:999px;margin-bottom:14px;width:max-content}
+.atab{font:inherit;font-weight:700;font-size:15px;border:0;background:none;padding:9px 22px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.atab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,38,34,.12)}
+.atab:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hint{font-weight:450;font-size:13px;color:var(--muted)}
+.linkbtn{font:inherit;font-size:14px;font-weight:650;background:none;border:0;padding:0;color:var(--teal-d);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
+.formtitle{margin:0;font-size:20px}
+.welcome{max-width:780px;padding:40px}
+.welcome h2{margin:6px 0 12px}
+.welcome p{color:var(--muted);margin:0 0 24px;max-width:56ch}
+.welcome .wnote{color:var(--teal-d);font-weight:700;margin:0}
+.wact{display:flex;flex-wrap:wrap;gap:12px}
 .msg{margin:0;font-size:15px;min-height:1px}
 .msg.ok{color:var(--teal-d);font-weight:650}.msg.err{color:#A13A2A}
 
