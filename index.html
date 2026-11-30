@@ -154,7 +154,11 @@
         <label class="f">Full name<input id="nm" autocomplete="name" required></label>
         <label class="f">Email<input id="em" type="email" autocomplete="email" required></label>
       </div>
-      <label class="f">Password<input id="pw" type="password" autocomplete="new-password" minlength="8" required><small class="hint">At least 8 characters. You'll use it to log in next time.</small></label>
+      <div class="row">
+        <label class="f">Mobile number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" maxlength="14" required></label>
+        <label class="f">Password<input id="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+      </div>
+      <p class="hint" style="margin:-8px 0 0">Password: at least 8 characters. Next time, log in with your email or mobile number and this password.</p>
       <div class="row">
         <label class="f">College<input id="cl" placeholder="PES University" autocomplete="organization"></label>
         <label class="f">Branch<select id="br"><option value="">Choose</option><option>Mechanical</option><option>EEE</option><option>First year</option><option>CSE</option><option>ECE</option><option>Other</option></select></label>
@@ -173,7 +177,7 @@
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </form>
     <form class="card form" id="login" novalidate hidden>
-      <label class="f">Email<input id="lem" type="email" autocomplete="email" required></label>
+      <label class="f">Email or mobile number<input id="lem" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
       <label class="f">Password<input id="lpw" type="password" autocomplete="current-password" required></label>
       <button class="btn btn-teal wide" type="submit">Log in</button>
       <button type="button" class="linkbtn" id="forgot">Forgot password?</button>

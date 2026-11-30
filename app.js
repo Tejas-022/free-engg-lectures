@@ -234,7 +234,7 @@ function dash(){
   const p = profile;
   $('#profile').innerHTML = p
     ? `<div class="av">${esc((p.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><h3>${esc(p.name)}</h3><p>${esc(p.email)}</p>
-       <div class="kv"><div><span>College</span>${esc(p.college || 'Not set')}</div><div><span>Branch</span>${esc(p.branch || 'Not set')}</div><div><span>Semester</span>${esc(p.semester || 'Not set')}</div></div>
+       <div class="kv"><div><span>Mobile</span>${esc(p.phone || 'Not set')}</div><div><span>College</span>${esc(p.college || 'Not set')}</div><div><span>Branch</span>${esc(p.branch || 'Not set')}</div><div><span>Semester</span>${esc(p.semester || 'Not set')}</div></div>
        <div class="chips">${(p.interests || []).map(i => `<span class="chip on">${esc(i)}</span>`).join('')}</div>
        <button class="btn btn-line" type="button" data-logout style="margin-top:18px">Log out</button>`
     : `<div class="av">?</div><h3>Guest learner</h3><p>Make a free account to unlock every lecture and PDF. Your progress is saved in this browser.</p><a class="btn btn-teal" href="#join">Make a free account</a>`;
@@ -270,6 +270,9 @@ $('#menu').onclick = () => { const o = $('#mnav').classList.toggle('show'); $('#
 const say = (id, t, ok) => { const m = $(id); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
 const msg = (t, ok) => say('#msg', t, ok);
 const validEmail = s => /^\S+@\S+\.\S+$/.test(s);
+// Indian mobile number as 10 digits: accepts "+91 98450 12345", "098450...", "9845012345".
+const normPhone = s => { let d = String(s || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const validPhone = d => /^[6-9]\d{9}$/.test(d);
 const here = () => location.origin + location.pathname;
 // Read before the Supabase client strips the tokens from the URL.
 const recovering = /type=recovery/.test(location.hash);
@@ -280,7 +283,7 @@ async function client(){
   return sb;
 }
 const form = () => ({
-  name: $('#nm').value.trim(), email: $('#em').value.trim().toLowerCase(), college: $('#cl').value.trim(),
+  name: $('#nm').value.trim(), email: $('#em').value.trim().toLowerCase(), phone: normPhone($('#ph').value), college: $('#cl').value.trim(),
   branch: $('#br').value, semester: $('#sm').value, heard_from: $('#hd').value, next_subject: $('#nx').value.trim(),
   interests: [...document.querySelectorAll('#chips .chip[aria-pressed=true]')].map(c => c.textContent), consent: $('#ok').checked
 });
@@ -340,10 +343,14 @@ $('#gbtn').onclick = async () => {
 $('#signup').addEventListener('submit', e => { e.preventDefault(); busy(e, async () => {
   const d = form(), pw = $('#pw').value;
   if (!d.name || !validEmail(d.email)) return msg('Enter your name and a valid email address.', false);
+  if (!validPhone(d.phone)) return msg('Enter a valid 10-digit mobile number.', false);
   if (pw.length < 8) return msg('Choose a password of at least 8 characters.', false);
   if (!d.consent) return msg('Tick the box to let us save your details, then sign up.', false);
   const c = await client();
   if (!c) return msg('Sign-up is unavailable for a moment, so nothing was saved. Try again in a few minutes.', false);
+  const { data: taken, error: tErr } = await c.rpc('phone_taken', { p_phone: d.phone, p_email: d.email });
+  if (tErr) return msg('Sign-up is unavailable for a moment, so nothing was saved. Try again in a few minutes.', false);
+  if (taken) return msg('This mobile number is already registered. Log in instead, or use a different number.', false);
   const { data, error } = await c.auth.signUp({ email: d.email, password: pw, options: { data: { full_name: d.name }, emailRedirectTo: here() } });
   const exists = (error && /registered|exists/i.test(error.message)) || (data && data.user && data.user.identities && data.user.identities.length === 0);
   if (exists) {
@@ -363,18 +370,26 @@ $('#signup').addEventListener('submit', e => { e.preventDefault(); busy(e, async
   }
 }); });
 $('#login').addEventListener('submit', e => { e.preventDefault(); busy(e, async () => {
-  const em = $('#lem').value.trim().toLowerCase(), pw = $('#lpw').value;
-  if (!validEmail(em) || !pw) return say('#lmsg', 'Enter your email and password.', false);
+  const id = $('#lem').value.trim().toLowerCase(), pw = $('#lpw').value;
+  const byPhone = !id.includes('@'), ph = normPhone(id);
+  if (!pw || (byPhone ? !validPhone(ph) : !validEmail(id))) return say('#lmsg', 'Enter your email or 10-digit mobile number, and your password.', false);
   const c = await client();
   if (!c) return say('#lmsg', 'Log-in is unavailable for a moment. Try again in a few minutes.', false);
+  let em = id;
+  if (byPhone) { // the database returns the account's email only if the password matches
+    const { data: found, error: pErr } = await c.rpc('email_for_phone_login', { p_phone: ph, p_password: pw });
+    if (pErr) return say('#lmsg', /too_many/.test(pErr.message) ? 'Too many wrong tries. Wait 15 minutes, or log in with your email.' : 'Log-in is unavailable for a moment. Try again in a few minutes.', false);
+    if (!found) return say('#lmsg', 'Wrong mobile number or password.', false);
+    em = found;
+  }
   const { data, error } = await c.auth.signInWithPassword({ email: em, password: pw });
-  if (error) return say('#lmsg', /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : 'Wrong email or password.', false);
+  if (error) return say('#lmsg', /confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : byPhone ? 'Wrong mobile number or password.' : 'Wrong email or password.', false);
   $('#lpw').value = ''; say('#lmsg', '', true);
   unlock(await loadProfile(c, data.user), true);
 }); });
 $('#forgot').onclick = async () => {
   const em = $('#lem').value.trim().toLowerCase();
-  if (!validEmail(em)) { say('#lmsg', 'Type your email above, then tap "Forgot password?".', false); $('#lem').focus(); return; }
+  if (!validEmail(em)) { say('#lmsg', 'Type your email (not your mobile number) above, then tap "Forgot password?". The reset link is sent by email.', false); $('#lem').focus(); return; }
   const c = await client(); if (!c) return;
   const { error } = await c.auth.resetPasswordForEmail(em, { redirectTo: here() });
   say('#lmsg', error ? 'The reset email could not be sent right now. Try again in an hour.' : `If ${em} has an account, a reset link is on its way. Check spam too.`, !error);
