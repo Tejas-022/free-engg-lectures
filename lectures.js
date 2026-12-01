@@ -94,8 +94,8 @@ window.COURSES=[
    [
     "HT_ESA_Important_Questions_with_Solutions.pdf",
     "ESA important questions with full solutions",
-    "Pattern of the last four ESA papers, a repeat tracker, every repeated question solved, and a last-night formula sheet.",
-    24,
+    "Pattern of the last four ESA papers, a repeat tracker, every repeated question solved, topics from the UE24 slides the old papers missed, and a last-night formula sheet.",
+    29,
     "ESA exam prep"
    ],
    [
