@@ -336,3 +336,5 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
   .map .na{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.unsubbar{position:sticky;top:0;z-index:60;background:var(--hl);color:var(--ink);font-weight:650;text-align:center;padding:12px 20px}

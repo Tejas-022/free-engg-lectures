@@ -1,0 +1,32 @@
+name: Email students about new lectures
+
+on:
+  push:
+    branches: [main]
+    paths: ['lectures.js']
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Lecture ids to announce, comma separated (e.g. HTU3,HTU4). Leave empty to compare with the previous version.'
+        required: false
+      test_to:
+        description: 'Test run: send only to this email address'
+        required: false
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send new-lecture email and update the welcome email
+        run: node scripts/announce.mjs
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BEFORE: ${{ github.event.before }}
+          IDS: ${{ inputs.ids }}
+          TEST_TO: ${{ inputs.test_to }}

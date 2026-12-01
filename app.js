@@ -485,5 +485,17 @@ joinView();
   if (recovering) { $('#joinout').hidden = false; $('#welcome').hidden = true; mode('setpw'); $('#join').scrollIntoView(); $('#npw').focus(); }
 })();
 
+/* ---------- unsubscribe link from emails (#unsubscribe=email:token) ---------- */
+(async () => {
+  const m = location.hash.match(/^#unsubscribe=([^:]+):([0-9a-f]{64})$/); if (!m) return;
+  const email = decodeURIComponent(m[1]), token = m[2];
+  const bar = document.createElement('div'); bar.className = 'unsubbar'; bar.setAttribute('role', 'status');
+  bar.textContent = 'Unsubscribing…'; document.body.prepend(bar);
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  let ok = false;
+  try { const c = await client(); if (c) { const { data } = await c.rpc('unsubscribe', { p_email: email, p_token: token }); ok = data === true; } } catch (e) {}
+  bar.textContent = ok ? `Done. ${email} won't get new-lecture emails any more.` : 'This unsubscribe link didn\'t work. Reply to any of our emails with "stop" and we\'ll remove you.';
+})();
+
 renderCourse(); show(inCourse(course)[0].id); route();
 })();
