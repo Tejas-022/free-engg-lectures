@@ -110,6 +110,19 @@ h3{font-size:20px;font-weight:750}
 .unit{font:inherit;border:0;background:none;cursor:pointer;padding:10px 20px;border-radius:999px;font-weight:750;color:var(--muted);text-align:left;line-height:1.15}
 .unit span{display:block;font-size:13px;font-weight:500}
 .unit[aria-selected=true]{background:var(--stage);color:#fff}
+/* subject tabs: one per subject in the section (branch + year) */
+.section-head{margin-bottom:34px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.section-head .crumb{font-weight:650;color:var(--ink)}
+.subjects{display:flex;gap:10px;flex-wrap:wrap}
+.subject{font:inherit;cursor:pointer;text-align:left;text-decoration:none;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:var(--r-m);padding:12px 18px;min-width:180px;line-height:1.2;transition:border-color .15s,background .15s}
+.subject b{display:block;font-size:20px;font-weight:850;font-stretch:118%}
+.subject span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.subject:hover{border-color:var(--ink)}
+.subject[aria-selected=true]{background:var(--stage);border-color:var(--stage);color:#fff}
+.subject[aria-selected=true] span{color:#BFE3DA}
+.subject.more{border-style:dashed;background:transparent}
+.subject.more b{font-size:16px;font-stretch:110%;color:var(--muted)}
+#progress{display:flex;flex-direction:column;gap:20px}
 .player{display:grid;grid-template-columns:1.55fr 1fr;gap:28px;align-items:start}
 .screen{position:sticky;top:88px}
 .vid{aspect-ratio:16/9;background:var(--stage);border-radius:var(--r-l);overflow:hidden;position:relative}
@@ -279,6 +292,9 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
   .map{grid-template-columns:120px repeat(4,minmax(150px,1fr));overflow-x:auto}
 }
 @media (max-width:760px){
+  .subjects{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .subject{min-width:150px;flex:none;padding:10px 14px}
+  .subject b{font-size:18px}
   body{font-size:16px}
   .links,.navjoin{display:none}
   .menu{display:flex;margin-left:auto}

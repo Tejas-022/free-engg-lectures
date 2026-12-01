@@ -1,3 +1,127 @@
+// Subjects and lectures. To add a subject: add it to COURSES (with branch and year), then add its lectures with course: '<id>'.
+window.COURSES=[
+ {
+  "id": "dme",
+  "name": "Design of Machine Elements",
+  "short": "DME",
+  "code": "UE24ME352A",
+  "branch": "Mechanical",
+  "year": 3,
+  "sem": 5,
+  "blurb": "Units 3 and 4. Lectures follow the department slides and the Design Data Handbook.",
+  "units": [
+   {
+    "u": 3,
+    "name": "Gears"
+   },
+   {
+    "u": 4,
+    "name": "Springs and bearings"
+   }
+  ],
+  "notes": [
+   [
+    "DME_U3_U4_MCQ_Theory_Notes.pdf",
+    "MCQ theory notes",
+    "Units 3 and 4. Facts and common traps for the objective section.",
+    3,
+    "Start here"
+   ],
+   [
+    "DME_U3_U4_Theory_for_Numericals.pdf",
+    "Theory for numericals",
+    "Every formula in the order you apply it.",
+    3,
+    "Start here"
+   ],
+   [
+    "DME_DHB_Formula_Locator.pdf",
+    "DDHB formula locator",
+    "Which page of the Design Data Handbook each formula is on.",
+    2,
+    "Start here"
+   ],
+   [
+    "DME_Unit3_Solved_Numericals.pdf",
+    "Unit 3 solved numericals",
+    "Spur, helical and bevel gear problems, worked step by step.",
+    23,
+    "Numericals"
+   ],
+   [
+    "DME_Unit3_Unit4_All_Numericals_from_Slides.pdf",
+    "All 29 slide numericals",
+    "Summary sheet plus the original solutions. Large file (14.6 MB).",
+    189,
+    "Numericals"
+   ],
+   [
+    "DME_Short_Notes_Spur_Gears.pdf",
+    "Short notes: spur gears",
+    "Department short notes.",
+    4,
+    "Department short notes"
+   ],
+   [
+    "DME_Short_Notes_Helical_Bevel_Gears.pdf",
+    "Short notes: helical and bevel gears",
+    "Department short notes.",
+    3,
+    "Department short notes"
+   ]
+  ]
+ },
+ {
+  "id": "ht",
+  "name": "Heat Transfer",
+  "short": "HT",
+  "code": "UE24ME351A",
+  "branch": "Mechanical",
+  "year": 3,
+  "sem": 5,
+  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals. Notes for Units 1 and 2.",
+  "units": [
+   {
+    "u": 3,
+    "name": "Convection"
+   },
+   {
+    "u": 4,
+    "name": "Boiling and heat exchangers"
+   }
+  ],
+  "notes": [
+   [
+    "HT_Unit1_QnA.pdf",
+    "Unit 1 question and answer bank",
+    "Mechanisms of heat transfer and steady state conduction, in exam-answer form.",
+    17,
+    "Unit 1"
+   ],
+   [
+    "HT_Unit1_Numericals.pdf",
+    "Unit 1 numericals",
+    "Every problem in the Unit 1 deck, worked out.",
+    17,
+    "Unit 1"
+   ],
+   [
+    "HT_Unit2_QnA.pdf",
+    "Unit 2 question and answer bank",
+    "Transient conduction and basic concepts of convection, in exam-answer form.",
+    10,
+    "Unit 2"
+   ],
+   [
+    "HT_Unit2_Numericals.pdf",
+    "Unit 2 numericals",
+    "Every problem in the Unit 2 deck, worked out.",
+    19,
+    "Unit 2"
+   ]
+  ]
+ }
+];
 window.LECTURES=[
  {
   "id": "U3P1",
@@ -14,7 +138,8 @@ window.LECTURES=[
    "Law of gearing and the involute profile",
    "Pressure angle and interference"
   ],
-  "youtubeId": "NCyXMd6ulWo"
+  "youtubeId": "NCyXMd6ulWo",
+  "course": "dme"
  },
  {
   "id": "U3P2",
@@ -31,7 +156,8 @@ window.LECTURES=[
    "Dynamic load: Barth velocity factor and Buckingham",
    "Wear strength and the design rule Sb, Sw > Peff"
   ],
-  "youtubeId": "mwpvcBIUqxY"
+  "youtubeId": "mwpvcBIUqxY",
+  "course": "dme"
  },
  {
   "id": "U3P3",
@@ -47,7 +173,8 @@ window.LECTURES=[
    "Dynamic load check and factor of safety",
    "Solved slide numerical with DDHB references"
   ],
-  "youtubeId": "cUvrflCI7rI"
+  "youtubeId": "cUvrflCI7rI",
+  "course": "dme"
  },
  {
   "id": "U3P4",
@@ -63,7 +190,8 @@ window.LECTURES=[
    "Choosing the weaker member (σb·Y)",
    "Solved slide numericals, including the punch press and the bronze gear with MS pinion"
   ],
-  "youtubeId": "HK4-K54ZDQQ"
+  "youtubeId": "HK4-K54ZDQQ",
+  "course": "dme"
  },
  {
   "id": "U3P5",
@@ -79,7 +207,8 @@ window.LECTURES=[
    "Virtual (formative) teeth z/cos³ψ",
    "Tooth forces Pt, Pr, Pa and the direction of thrust"
   ],
-  "youtubeId": "6RlKmC2qckM"
+  "youtubeId": "6RlKmC2qckM",
+  "course": "dme"
  },
  {
   "id": "U3P6",
@@ -95,7 +224,8 @@ window.LECTURES=[
    "12 kW, 2400 rpm, i = 4 pair",
    "Data handbook look-ups"
   ],
-  "youtubeId": "CgA0m57YegM"
+  "youtubeId": "CgA0m57YegM",
+  "course": "dme"
  },
  {
   "id": "U3P7",
@@ -111,7 +241,8 @@ window.LECTURES=[
    "Tredgold approximation: z/cosγ",
    "Forces at the mean radius"
   ],
-  "youtubeId": "FtRcWNthLMA"
+  "youtubeId": "FtRcWNthLMA",
+  "course": "dme"
  },
  {
   "id": "U3P8",
@@ -127,7 +258,8 @@ window.LECTURES=[
    "Shafts at 60° (9 kW, 900 rpm)",
    "Mitre gears (7.5 kW, 1000 rpm)"
   ],
-  "youtubeId": "VqaFlXStlGc"
+  "youtubeId": "VqaFlXStlGc",
+  "course": "dme"
  },
  {
   "id": "U4P1",
@@ -143,7 +275,8 @@ window.LECTURES=[
    "Solid length, free length, pitch and stiffness",
    "Active coils vs inactive coils, and end styles"
   ],
-  "youtubeId": "LU6CcUcEQCw"
+  "youtubeId": "LU6CcUcEQCw",
+  "course": "dme"
  },
  {
   "id": "U4P2",
@@ -159,7 +292,8 @@ window.LECTURES=[
    "Deflection and stiffness equations",
    "Springs in series and in parallel"
   ],
-  "youtubeId": "VEwomJwex9Q"
+  "youtubeId": "VEwomJwex9Q",
+  "course": "dme"
  },
  {
   "id": "U4P3",
@@ -174,7 +308,8 @@ window.LECTURES=[
    "Energy method for impact and shock loads",
    "Carriage bumper, impact load and elevator buffer problems"
   ],
-  "youtubeId": "amI-upzyZyk"
+  "youtubeId": "amI-upzyZyk",
+  "course": "dme"
  },
  {
   "id": "U4P4",
@@ -190,7 +325,8 @@ window.LECTURES=[
    "Ks for the mean stress, K for the alternating stress (a common trap)",
    "Fatigue design with the Elmendorf data"
   ],
-  "youtubeId": "K--oxdJoAt0"
+  "youtubeId": "K--oxdJoAt0",
+  "course": "dme"
  },
  {
   "id": "U4P5",
@@ -206,7 +342,8 @@ window.LECTURES=[
    "Lubricants and the objectives of lubrication",
    "Hydrodynamic, hydrostatic, boundary and elastohydrodynamic lubrication"
   ],
-  "youtubeId": "eObzs1w5z0U"
+  "youtubeId": "eObzs1w5z0U",
+  "course": "dme"
  },
  {
   "id": "U4P6",
@@ -222,7 +359,8 @@ window.LECTURES=[
    "Sommerfeld number",
    "Raimondi & Boyd charts"
   ],
-  "youtubeId": "fNOOnJ9VAQ4"
+  "youtubeId": "fNOOnJ9VAQ4",
+  "course": "dme"
  },
  {
   "id": "U4P7",
@@ -237,7 +375,8 @@ window.LECTURES=[
    "Heat generated vs heat dissipated",
    "Artificial cooling and oil flow"
   ],
-  "youtubeId": "SNX8Fw74PcU"
+  "youtubeId": "SNX8Fw74PcU",
+  "course": "dme"
  },
  {
   "id": "U4P8",
@@ -252,7 +391,8 @@ window.LECTURES=[
    "Viscosity needed for no artificial cooling",
    "Bearing design for a centrifugal pump"
   ],
-  "youtubeId": "V0r_xTrWvnA"
+  "youtubeId": "V0r_xTrWvnA",
+  "course": "dme"
  },
  {
   "id": "U4P9",
@@ -268,6 +408,51 @@ window.LECTURES=[
    "Equivalent dynamic load and the L10 life",
    "Selecting a bearing from the catalogue"
   ],
-  "youtubeId": "ERECxbrvV_o"
+  "youtubeId": "ERECxbrvV_o",
+  "course": "dme"
+ },
+ {
+  "id": "HTU3",
+  "course": "ht",
+  "unit": 3,
+  "part": 1,
+  "label": "Full unit",
+  "short": "Convection: full unit",
+  "title": "Convection: Boundary Layers, Flat Plate, Pipe Flow & Natural Convection",
+  "duration": "41:24",
+  "topics": [
+   "Newton's law of cooling and what h depends on",
+   "Velocity and thermal boundary layers, Prandtl number",
+   "Flat plate: laminar to turbulent, local vs average h",
+   "Drag and flow separation",
+   "Cylinders and tube banks: in-line vs staggered",
+   "Internal flow: bulk temperature, hydraulic diameter, entry length",
+   "Laminar tube flow: Nu = 3.66 and 4.36, LMTD",
+   "Natural convection and the Rayleigh number",
+   "9 solved numericals"
+  ],
+  "youtubeId": "VoF_jhd0G10"
+ },
+ {
+  "id": "HTU4",
+  "course": "ht",
+  "unit": 4,
+  "part": 1,
+  "label": "Full unit",
+  "short": "Boiling, condensation and heat exchangers: full unit",
+  "title": "Boiling, Condensation, Heat Exchangers (LMTD & NTU) & Electronics Cooling",
+  "duration": "43:47",
+  "topics": [
+   "The boiling curve and critical heat flux",
+   "Rohsenow nucleate boiling and film boiling",
+   "Film condensation on plates and tubes",
+   "Types of heat exchangers",
+   "LMTD derivation and correction factor",
+   "Effectiveness-NTU relations",
+   "Thermal management of electronics",
+   "Finite difference node equations",
+   "10 solved numericals"
+  ],
+  "youtubeId": "JM4uyo7uz9I"
  }
 ];

@@ -3,6 +3,10 @@
 (() => {
 const CFG = window.SITE_CONFIG || {};
 const L = window.LECTURES || [];
+const C = window.COURSES || [];
+const courseOf = id => C.find(c => c.id === id);
+const inCourse = cid => L.filter(l => l.course === cid);
+const isLecture = id => L.some(l => l.id === id);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
@@ -15,15 +19,18 @@ let watched = new Set(store.get('fel_watched', []));
 // Only trust the cached profile while a Supabase session is stored; it's re-checked once the client loads.
 const hasSession = () => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) { return false; } };
 let profile = hasSession() ? store.get('fel_profile', null) : null;
-let unit = 3, current = null;
+let course = (C[0] || {}).id, unit = 3, current = null;
 // Videos and PDFs unlock once the visitor has signed up on this device (or signed in by email link).
 const isIn = () => !!profile;
 
 /* ---------- hero facts (real numbers only) ---------- */
 const liveCount = L.filter(l => l.youtubeId).length;
 const hours = L.reduce((s, l) => s + secs(l), 0) / 3600;
-$('#facts').innerHTML = [['1', 'course live'], [L.length, 'lectures'], [hours.toFixed(1) + ' h', 'of teaching'], ['₹0', 'for every student']]
+$('#facts').innerHTML = [[C.length, C.length === 1 ? 'course live' : 'courses live'], [L.length, 'lectures'], [hours.toFixed(1) + ' h', 'of teaching'], ['₹0', 'for every student']]
   .map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+const liveNames = C.map(c => `<a href="#${c.id}">${esc(c.name)}</a>`);
+$('#livenow').innerHTML = 'Live now: ' + (liveNames.length > 1 ? liveNames.slice(0, -1).join(', ') + ' and ' + liveNames.slice(-1) : liveNames.join('')) + ' for Mechanical, Year 3. More subjects coming, in the order students vote for them.';
 
 /* ---------- hero drawing: involute pinion + gear in mesh ---------- */
 function gearPath(z, m){
@@ -107,9 +114,17 @@ function gearPath(z, m){
 const YEARS = ['Year 1', 'Year 2', 'Year 3', 'Year 4'];
 const ROWS = [
   { name: 'First year', sub: 'All branches', cells: [{ sems: 'Sem 1 and 2', live: [] }, null, null, null] },
-  { name: 'Mechanical', sub: 'ME', cells: ['fy', { sems: 'Sem 3 and 4', live: [] }, { sems: 'Sem 5 and 6', live: [{ name: 'Design of Machine Elements', meta: 'Units 3 and 4, 17 lectures', href: '#learn' }] }, { sems: 'Sem 7 and 8', live: [] }] },
+  { name: 'Mechanical', sub: 'ME', cells: ['fy', { sems: 'Sem 3 and 4', live: [] }, { sems: 'Sem 5 and 6', live: [] }, { sems: 'Sem 7 and 8', live: [] }] },
   { name: 'EEE', sub: 'Electrical and electronics', cells: ['fy', { sems: 'Sem 3 and 4', live: [] }, { sems: 'Sem 5 and 6', live: [] }, { sems: 'Sem 7 and 8', live: [] }] }
 ];
+// Fill each branch/year cell with its live subjects from COURSES.
+ROWS.forEach(r => r.cells.forEach((c, ci) => {
+  if (!c || c === 'fy') return;
+  c.live = C.filter(k => k.branch === r.name && k.year === ci + 1).map(k => {
+    const n = inCourse(k.id).length, us = k.units.map(u => u.u);
+    return { name: k.name, meta: `Units ${us.join(' and ')}, ${n} ${n === 1 ? 'lecture' : 'lectures'}`, href: '#' + k.id };
+  });
+}));
 $('#map').innerHTML = '<div class="hd" role="columnheader">Branch</div>' + YEARS.map(y => `<div class="hd" role="columnheader">${y}</div>`).join('') +
   ROWS.map((r, ri) => {
     const lastRow = ri === ROWS.length - 1 ? ' last' : '';
@@ -125,7 +140,7 @@ $('#map').innerHTML = '<div class="hd" role="columnheader">Branch</div>' + YEARS
 
 /* ---------- course player ---------- */
 const thumb = l => `thumbs/${l.id}.jpg`;
-const inUnit = () => L.filter(l => l.unit === unit);
+const inUnit = () => L.filter(l => l.course === course && l.unit === unit);
 function playlist(){
   $('#playlist').innerHTML = inUnit().map(l => {
     const st = watched.has(l.id) ? '<span class="tag ok">Watched</span>' : l.youtubeId ? '' : '<span class="tag up">Uploading</span>';
@@ -136,7 +151,8 @@ function playlist(){
 }
 function show(id, play){
   const l = L.find(x => x.id === id); if (!l) return;
-  if (l.unit !== unit) { unit = l.unit; tabs(); }
+  if (l.course !== course) { course = l.course; unit = l.unit; renderCourse(); }
+  else if (l.unit !== unit) { unit = l.unit; tabs(); }
   current = l;
   const vid = $('#vid');
   if (l.youtubeId && !isIn()) {
@@ -149,13 +165,13 @@ function show(id, play){
   } else {
     vid.innerHTML = `<div class="soon"><img src="${thumb(l)}" alt=""><div><b>Uploading this week</b><p>This lecture is recorded and waiting for YouTube. <a href="#join">Make an account</a> and we'll email you when it goes live.</p></div></div>`;
   }
-  $('#partno').textContent = `Unit ${l.unit}, Part ${l.part}. ${l.duration} min`;
+  $('#partno').textContent = `${courseOf(l.course).short}, Unit ${l.unit}, ${l.label || 'Part ' + l.part}. ${l.duration} min`;
   $('#nowtitle').textContent = l.title;
   $('#topics').innerHTML = l.topics.map(t => `<li>${esc(t)}</li>`).join('');
   const w = watched.has(l.id);
   $('#mark').textContent = w ? 'Watched' : 'Mark as watched';
   $('#mark').setAttribute('aria-pressed', w);
-  const nx = L[L.indexOf(l) + 1];
+  const nx = nextOf(l);
   $('#nextbtn').hidden = !nx;
   const yt = $('#ytlink');
   yt.hidden = !l.youtubeId || !isIn();
@@ -163,23 +179,47 @@ function show(id, play){
   $('#copied').textContent = '';
   playlist();
 }
+const nextOf = l => { const list = inCourse(l.course); return list[list.indexOf(l) + 1]; };
+// Arrow keys move between tabs (WAI-ARIA tabs pattern).
+function tabKeys(sel){
+  const list = [...document.querySelectorAll(sel)];
+  list.forEach((b, i) => { b.onkeydown = e => {
+    const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: list.length - 1 - i }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    const t = list[(i + k + list.length) % list.length];
+    t.focus(); t.click();
+  }; });
+}
 function tabs(){
   document.querySelectorAll('.unit').forEach(b => {
     const on = +b.dataset.u === unit;
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
   });
 }
-const unitTabs = [...document.querySelectorAll('.unit')];
-unitTabs.forEach((b, i) => {
-  b.onclick = () => { unit = +b.dataset.u; tabs(); show(inUnit()[0].id); };
-  b.onkeydown = e => { // arrow keys move between tabs (WAI-ARIA tabs pattern)
-    const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: unitTabs.length - 1 - i }[e.key];
-    if (k === undefined) return;
-    e.preventDefault();
-    const t = unitTabs[(i + k + unitTabs.length) % unitTabs.length];
-    t.focus(); t.click();
-  };
-});
+// Subject tabs for the section (branch + year) the current subject belongs to, then its header and unit tabs.
+function renderCourse(){
+  const k = courseOf(course); if (!k) return;
+  const sib = C.filter(c => c.branch === k.branch && c.year === k.year);
+  $('#secname').innerHTML = `${esc(k.branch)} Engineering <span aria-hidden="true">/</span> Year ${k.year}`;
+  $('#subjects').innerHTML = sib.map(c => `<button role="tab" class="subject" data-c="${c.id}" aria-selected="${c.id === course}" tabindex="${c.id === course ? 0 : -1}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></button>`).join('')
+    + `<a class="subject more" href="#join"><b>More soon</b><span>Vote for the next Year ${k.year} subject</span></a>`;
+  document.querySelectorAll('.subject[data-c]').forEach(b => { b.onclick = () => { if (b.dataset.c !== course) { location.hash = '#' + b.dataset.c; } }; });
+  tabKeys('.subject[data-c]');
+  $('#coursecrumb').innerHTML = `Semester ${k.sem} <span aria-hidden="true">/</span> ${esc(k.code)}`;
+  $('#coursename').textContent = k.name;
+  $('#coursecode').textContent = k.blurb;
+  if (!k.units.some(u => u.u === unit)) unit = k.units[0].u;
+  $('#units').innerHTML = k.units.map(u => `<button role="tab" class="unit" data-u="${u.u}" aria-selected="${u.u === unit}" aria-controls="playlist" tabindex="${u.u === unit ? 0 : -1}">Unit ${u.u}<span>${esc(u.name)}</span></button>`).join('');
+  document.querySelectorAll('.unit').forEach(b => { b.onclick = () => { unit = +b.dataset.u; tabs(); const f = inUnit()[0]; if (f) show(f.id); }; });
+  tabKeys('.unit');
+}
+function openCourse(cid){
+  if (!courseOf(cid)) return;
+  course = cid; const k = courseOf(cid); unit = k.units[0].u;
+  renderCourse();
+  const f = inCourse(cid)[0]; if (f) show(f.id);
+}
 $('#share').onclick = async () => {
   if (!current) return;
   const url = location.origin + location.pathname + '#' + current.id;
@@ -206,34 +246,29 @@ $('#mark').onclick = () => {
   $('#mark').setAttribute('aria-pressed', w);
   playlist(); dash();
 };
-$('#nextbtn').onclick = () => { const nx = L[L.indexOf(current) + 1]; if (nx) show(nx.id, true); };
+$('#nextbtn').onclick = () => { const nx = current && nextOf(current); if (nx) show(nx.id, true); };
 
 /* ---------- notes ---------- */
-// [file, title, description, pages, group]
-const NOTES = [
-  ['DME_U3_U4_MCQ_Theory_Notes.pdf', 'MCQ theory notes', 'Units 3 and 4. Facts and common traps for the objective section.', 3, 'Start here'],
-  ['DME_U3_U4_Theory_for_Numericals.pdf', 'Theory for numericals', 'Every formula in the order you apply it.', 3, 'Start here'],
-  ['DME_DHB_Formula_Locator.pdf', 'DDHB formula locator', 'Which page of the Design Data Handbook each formula is on.', 2, 'Start here'],
-  ['DME_Unit3_Solved_Numericals.pdf', 'Unit 3 solved numericals', 'Spur, helical and bevel gear problems, worked step by step.', 23, 'Numericals'],
-  ['DME_Unit3_Unit4_All_Numericals_from_Slides.pdf', 'All 29 slide numericals', 'Summary sheet plus the original solutions. Large file (14.6 MB).', 189, 'Numericals'],
-  ['DME_Short_Notes_Spur_Gears.pdf', 'Short notes: spur gears', 'Department short notes.', 4, 'Department short notes'],
-  ['DME_Short_Notes_Helical_Bevel_Gears.pdf', 'Short notes: helical and bevel gears', 'Department short notes.', 3, 'Department short notes']];
+// Notes live on each subject in COURSES: [file, title, description, pages, group]
 function shelf(){
-  const open = isIn(), groups = [...new Set(NOTES.map(n => n[4]))];
+  const open = isIn();
   $('#shelf').innerHTML = (open ? '' : '<p class="nlock">Make a free account to open the PDFs. <a href="#join">Sign up or log in</a></p>') +
-    '<h3 class="ncourse">Design of Machine Elements <small>UE24ME352A, Units 3 and 4</small></h3>' +
-    groups.map(g => `<h3 class="ngroup">${esc(g)}</h3><ul class="nlist">` + NOTES.filter(n => n[4] === g).map(([f, t, s, p]) => `<li class="nrow">
+    C.filter(k => (k.notes || []).length).map(k => {
+      const groups = [...new Set(k.notes.map(n => n[4]))];
+      return `<h3 class="ncourse" id="notes-${k.id}">${esc(k.name)} <small>${esc(k.code)}, ${esc(k.branch)} Year ${k.year}</small></h3>` +
+        groups.map(g => `<h3 class="ngroup">${esc(g)}</h3><ul class="nlist">` + k.notes.filter(n => n[4] === g).map(([f, t, s, p]) => `<li class="nrow">
       <span class="nicon" aria-hidden="true">PDF</span>
       <span class="ntext"><b>${esc(t)}</b><small>${esc(s)}</small></span>
       <span class="npg">${p} ${p === 1 ? 'page' : 'pages'}</span>
       ${open ? `<a class="btn btn-teal nbtn" href="materials/${f}" target="_blank" rel="noopener" aria-label="Open ${esc(t)} (PDF, opens in a new tab)">Open PDF</a>`
              : `<a class="btn btn-line nbtn" href="#join">Sign up to open</a>`}
     </li>`).join('') + '</ul>').join('');
+    }).join('');
 }
 shelf();
 
 /* ---------- interests ---------- */
-const INTERESTS = ['First-year subjects', 'Mechanical subjects', 'EEE subjects', 'DME', 'GATE ME', 'GATE CS / DA', 'Core placements', 'Software placements', 'Internships', 'Robotics', 'CAD / CAE', 'Higher studies', 'Notes and PYQs'];
+const INTERESTS = ['First-year subjects', 'Mechanical subjects', 'EEE subjects', 'DME', 'Heat Transfer', 'GATE ME', 'GATE CS / DA', 'Core placements', 'Software placements', 'Internships', 'Robotics', 'CAD / CAE', 'Higher studies', 'Notes and PYQs'];
 $('#chips').innerHTML = INTERESTS.map(i => `<button type="button" class="chip" aria-pressed="false">${esc(i)}</button>`).join('');
 $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
 
@@ -256,16 +291,16 @@ function dash(){
        <button class="btn btn-line" type="button" data-logout style="margin-top:18px">Log out</button>`
     : `<div class="av">?</div><h3>Guest learner</h3><p>Make a free account to unlock every lecture and PDF. Your progress is saved in this browser.</p><a class="btn btn-teal" href="#join">Make a free account</a>`;
   const done = L.filter(l => watched.has(l.id)), hrs = done.reduce((s, l) => s + secs(l), 0) / 3600;
-  $('#kpis').innerHTML = [[`${done.length}/${L.length}`, 'lectures watched'], [hrs.toFixed(1) + ' h', 'learning time'], [Math.round(done.length / (L.length || 1) * 100) + '%', 'of DME done']]
+  $('#kpis').innerHTML = [[`${done.length}/${L.length}`, 'lectures watched'], [hrs.toFixed(1) + ' h', 'learning time'], [Math.round(done.length / (L.length || 1) * 100) + '%', 'of all lectures']]
     .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#progress').innerHTML = [[3, 'Unit 3: Gears'], [4, 'Unit 4: Springs and bearings']].map(([u, n]) => {
-    const all = L.filter(l => l.unit === u), d = all.filter(l => watched.has(l.id)).length;
-    return `<div class="prog"><div class="lb"><span>${n}</span><span>${d} of ${all.length}</span></div><div class="track"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></div></div>`;
-  }).join('');
+  $('#progress').innerHTML = C.map(k => `<div class="card"><h3>${esc(k.name)}</h3>` + k.units.map(u => {
+    const all = L.filter(l => l.course === k.id && l.unit === u.u), d = all.filter(l => watched.has(l.id)).length;
+    return `<div class="prog"><div class="lb"><span>Unit ${u.u}: ${esc(u.name)}</span><span>${d} of ${all.length}</span></div><div class="track"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></div></div>`;
+  }).join('') + '</div>').join('');
   const next = L.filter(l => !watched.has(l.id)).slice(0, 3);
   $('#nextup').innerHTML = next.length
-    ? next.map(l => `<button class="nx" data-id="${l.id}"><img src="${thumb(l)}" alt=""><span><b>${esc(l.short)}</b><br><small>Unit ${l.unit}, Part ${l.part}. ${esc(l.duration)}</small></span></button>`).join('')
-    : '<p class="muted">You have watched every DME lecture. Vote for the next subject in your account.</p>';
+    ? next.map(l => `<button class="nx" data-id="${l.id}"><img src="${thumb(l)}" alt=""><span><b>${esc(l.short)}</b><br><small>${esc(courseOf(l.course).short)}, Unit ${l.unit}. ${esc(l.duration)}</small></span></button>`).join('')
+    : '<p class="muted">You have watched every lecture so far. Vote for the next subject in your account.</p>';
 }
 $('#nextup').addEventListener('click', e => { const c = e.target.closest('.nx'); if (c) { location.hash = '#' + c.dataset.id; } });
 
@@ -273,7 +308,7 @@ $('#nextup').addEventListener('click', e => { const c = e.target.closest('.nx');
 // Sections: home (landing, courses, sign-up), videos (#learn or a lecture id), notes, profile (#dashboard).
 function viewFor(h){
   if (h === '#dashboard' || h === '#profile') return 'profile';
-  if (h === '#learn' || h === '#videos' || /^#U[34]P\d$/.test(h)) return 'videos';
+  if (h === '#learn' || h === '#videos' || isLecture(h.slice(1)) || courseOf(h.slice(1))) return 'videos';
   if (h === '#notes') return 'notes';
   return 'home';
 }
@@ -288,7 +323,8 @@ function route(){
   });
   $('#mnav').classList.remove('show'); $('#menu').setAttribute('aria-expanded', 'false');
   if (v === 'profile') dash();
-  if (/^#U[34]P\d$/.test(h)) show(h.slice(1));
+  if (isLecture(h.slice(1))) show(h.slice(1));
+  else if (courseOf(h.slice(1))) openCourse(h.slice(1));
   if (v !== 'home' || !h || h === '#top') { scrollTo(0, 0); return; }
   const el = document.getElementById(h.slice(1)); if (el) el.scrollIntoView();
 }
@@ -333,8 +369,8 @@ function joinView(){
   if (!p) return;
   $('#whello').textContent = `Welcome, ${first}`;
   const nx = L.find(l => l.youtubeId && !watched.has(l.id)), go = $('#wgo');
-  if (nx) { go.textContent = watched.size ? `Continue: Unit ${nx.unit}, Part ${nx.part}` : 'Start watching'; go.href = '#' + nx.id; }
-  else { go.textContent = 'Watch DME'; go.href = '#learn'; }
+  if (nx) { go.textContent = watched.size ? `Continue: ${courseOf(nx.course).short} Unit ${nx.unit}` : 'Start watching'; go.href = '#' + nx.id; }
+  else { go.textContent = 'Start watching'; go.href = '#learn'; }
 }
 // Signed in: unlock videos and PDFs and show the welcome card. jump: scroll to it.
 function unlock(p, jump){
@@ -449,5 +485,5 @@ joinView();
   if (recovering) { $('#joinout').hidden = false; $('#welcome').hidden = true; mode('setpw'); $('#join').scrollIntoView(); $('#npw').focus(); }
 })();
 
-show(L[0].id); route();
+renderCourse(); show(inCourse(course)[0].id); route();
 })();
