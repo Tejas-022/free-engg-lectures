@@ -63,7 +63,7 @@ window.LECTURES=[
    "Choosing the weaker member (σb·Y)",
    "Solved slide numericals, including the punch press and the bronze gear with MS pinion"
   ],
-  "youtubeId": ""
+  "youtubeId": "HK4-K54ZDQQ"
  },
  {
   "id": "U3P5",
@@ -95,7 +95,7 @@ window.LECTURES=[
    "12 kW, 2400 rpm, i = 4 pair",
    "Data handbook look-ups"
   ],
-  "youtubeId": ""
+  "youtubeId": "CgA0m57YegM"
  },
  {
   "id": "U3P7",
@@ -127,7 +127,7 @@ window.LECTURES=[
    "Shafts at 60° (9 kW, 900 rpm)",
    "Mitre gears (7.5 kW, 1000 rpm)"
   ],
-  "youtubeId": ""
+  "youtubeId": "VqaFlXStlGc"
  },
  {
   "id": "U4P1",
@@ -143,7 +143,7 @@ window.LECTURES=[
    "Solid length, free length, pitch and stiffness",
    "Active coils vs inactive coils, and end styles"
   ],
-  "youtubeId": ""
+  "youtubeId": "LU6CcUcEQCw"
  },
  {
   "id": "U4P2",
@@ -159,7 +159,7 @@ window.LECTURES=[
    "Deflection and stiffness equations",
    "Springs in series and in parallel"
   ],
-  "youtubeId": ""
+  "youtubeId": "VEwomJwex9Q"
  },
  {
   "id": "U4P3",
@@ -174,7 +174,7 @@ window.LECTURES=[
    "Energy method for impact and shock loads",
    "Carriage bumper, impact load and elevator buffer problems"
   ],
-  "youtubeId": ""
+  "youtubeId": "amI-upzyZyk"
  },
  {
   "id": "U4P4",
@@ -190,7 +190,7 @@ window.LECTURES=[
    "Ks for the mean stress, K for the alternating stress (a common trap)",
    "Fatigue design with the Elmendorf data"
   ],
-  "youtubeId": ""
+  "youtubeId": "K--oxdJoAt0"
  },
  {
   "id": "U4P5",
@@ -206,7 +206,7 @@ window.LECTURES=[
    "Lubricants and the objectives of lubrication",
    "Hydrodynamic, hydrostatic, boundary and elastohydrodynamic lubrication"
   ],
-  "youtubeId": ""
+  "youtubeId": "eObzs1w5z0U"
  },
  {
   "id": "U4P6",
@@ -222,7 +222,7 @@ window.LECTURES=[
    "Sommerfeld number",
    "Raimondi & Boyd charts"
   ],
-  "youtubeId": ""
+  "youtubeId": "fNOOnJ9VAQ4"
  },
  {
   "id": "U4P7",
@@ -237,7 +237,7 @@ window.LECTURES=[
    "Heat generated vs heat dissipated",
    "Artificial cooling and oil flow"
   ],
-  "youtubeId": ""
+  "youtubeId": "SNX8Fw74PcU"
  },
  {
   "id": "U4P8",
@@ -252,7 +252,7 @@ window.LECTURES=[
    "Viscosity needed for no artificial cooling",
    "Bearing design for a centrifugal pump"
   ],
-  "youtubeId": ""
+  "youtubeId": "V0r_xTrWvnA"
  },
  {
   "id": "U4P9",
@@ -268,6 +268,6 @@ window.LECTURES=[
    "Equivalent dynamic load and the L10 life",
    "Selecting a bearing from the catalogue"
   ],
-  "youtubeId": ""
+  "youtubeId": "ERECxbrvV_o"
  }
 ];
