@@ -79,7 +79,7 @@ window.COURSES=[
   "branch": "Mechanical",
   "year": 3,
   "sem": 5,
-  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals. Notes for Units 1 and 2.",
+  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals. Notes for Units 1 and 2, plus ESA exam prep.",
   "units": [
    {
     "u": 3,
@@ -91,6 +91,20 @@ window.COURSES=[
    }
   ],
   "notes": [
+   [
+    "HT_ESA_Important_Questions_with_Solutions.pdf",
+    "ESA important questions with full solutions",
+    "Pattern of the last four ESA papers, a repeat tracker, every repeated question solved, and a last-night formula sheet.",
+    24,
+    "ESA exam prep"
+   ],
+   [
+    "HT_ESA_Practice_Paper_with_Answer_Key.pdf",
+    "ESA practice paper with answer key",
+    "A full 100-mark paper in the ESA format, with brief solutions to check against.",
+    5,
+    "ESA exam prep"
+   ],
    [
     "HT_Unit1_QnA.pdf",
     "Unit 1 question and answer bank",
