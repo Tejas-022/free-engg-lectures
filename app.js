@@ -250,19 +250,28 @@ $('#nextbtn').onclick = () => { const nx = current && nextOf(current); if (nx) s
 
 /* ---------- notes ---------- */
 // Notes live on each subject in COURSES: [file, title, description, pages, group]
+// Each subject is a folder: closed by default, click to show all its notes. Open folders stay open across re-renders (log in / log out).
+const openShelf = new Set();
 function shelf(){
   const open = isIn();
+  document.querySelectorAll('#shelf details[open]').forEach(d => openShelf.add(d.dataset.k));
+  document.querySelectorAll('#shelf details:not([open])').forEach(d => openShelf.delete(d.dataset.k));
   $('#shelf').innerHTML = (open ? '' : '<p class="nlock">Make a free account to open the PDFs. <a href="#join">Sign up or log in</a></p>') +
     C.filter(k => (k.notes || []).length).map(k => {
       const groups = [...new Set(k.notes.map(n => n[4]))];
-      return `<h3 class="ncourse" id="notes-${k.id}">${esc(k.name)} <small>${esc(k.code)}, ${esc(k.branch)} Year ${k.year}</small></h3>` +
-        groups.map(g => `<h3 class="ngroup">${esc(g)}</h3><ul class="nlist">` + k.notes.filter(n => n[4] === g).map(([f, t, s, p]) => `<li class="nrow">
+      const n = k.notes.length;
+      return `<details class="nfolder" id="notes-${k.id}" data-k="${k.id}"${openShelf.has(k.id) ? ' open' : ''}>
+      <summary><span class="nchev" aria-hidden="true"></span><span class="nfold" aria-hidden="true"></span>
+        <span class="nfname"><b>${esc(k.name)}</b><small>${esc(k.code)}, ${esc(k.branch)} Year ${k.year}</small></span>
+        <span class="ncount">${n} ${n === 1 ? 'PDF' : 'PDFs'}</span></summary>
+      <div class="nfbody">` +
+        groups.map(g => `<h3 class="ngroup">${esc(g)}</h3><ul class="nlist">` + k.notes.filter(x => x[4] === g).map(([f, t, s, p]) => `<li class="nrow">
       <span class="nicon" aria-hidden="true">PDF</span>
       <span class="ntext"><b>${esc(t)}</b><small>${esc(s)}</small></span>
       <span class="npg">${p} ${p === 1 ? 'page' : 'pages'}</span>
       ${open ? `<a class="btn btn-teal nbtn" href="materials/${f}" target="_blank" rel="noopener" aria-label="Open ${esc(t)} (PDF, opens in a new tab)">Open PDF</a>`
              : `<a class="btn btn-line nbtn" href="#join">Sign up to open</a>`}
-    </li>`).join('') + '</ul>').join('');
+    </li>`).join('') + '</ul>').join('') + '</div></details>';
     }).join('');
 }
 shelf();
