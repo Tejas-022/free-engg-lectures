@@ -79,7 +79,7 @@ window.COURSES=[
   "branch": "Mechanical",
   "year": 3,
   "sem": 5,
-  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals. Notes for Units 1 and 2, plus ESA exam prep.",
+  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals. Notes for Units 1 and 2, plus derivations and ESA exam prep.",
   "units": [
    {
     "u": 3,
@@ -104,6 +104,13 @@ window.COURSES=[
     "A full 100-mark paper in the ESA format, with brief solutions to check against.",
     5,
     "ESA exam prep"
+   ],
+   [
+    "HT_Important_Derivations.pdf",
+    "Important derivations, Units 1 to 4",
+    "Nine derivations written out step by step: conduction equation, plane wall, cylinder, critical radius, fins, lumped system, Hagen-Poiseuille and LMTD.",
+    13,
+    "Derivations"
    ],
    [
     "HT_Unit1_QnA.pdf",
