@@ -79,8 +79,16 @@ window.COURSES=[
   "branch": "Mechanical",
   "year": 3,
   "sem": 5,
-  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals. Notes for Units 1 and 2, plus derivations and ESA exam prep.",
+  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals, plus derivation lectures for Units 1 to 4. Notes for Units 1 and 2 and ESA exam prep.",
   "units": [
+   {
+    "u": 1,
+    "name": "Conduction and fins"
+   },
+   {
+    "u": 2,
+    "name": "Transient conduction"
+   },
    {
     "u": 3,
     "name": "Convection"
@@ -431,6 +439,41 @@ window.LECTURES=[
   ],
   "youtubeId": "ERECxbrvV_o",
   "course": "dme"
+ },
+ {
+  "id": "HTD1",
+  "course": "ht",
+  "unit": 1,
+  "part": 1,
+  "label": "Derivations",
+  "short": "Unit 1 derivations: conduction and fins",
+  "title": "All Unit 1 Derivations: Conduction Equation, Plane Wall, Cylinder, Critical Radius & Fins",
+  "duration": "13:16",
+  "topics": [
+   "General heat conduction equation (1-D to 3-D)",
+   "Conduction equation in cylindrical coordinates",
+   "Plane wall: temperature profile and thermal resistance",
+   "Hollow cylinder: log profile and thermal resistance",
+   "Critical radius of insulation (cylinder and sphere)",
+   "Fin equation, long fin, insulated tip, efficiency and effectiveness"
+  ],
+  "youtubeId": "LqNgfxMiDkM"
+ },
+ {
+  "id": "HTD2",
+  "course": "ht",
+  "unit": 2,
+  "part": 1,
+  "label": "Derivations (Units 2 to 4)",
+  "short": "Derivations: lumped system, Hagen-Poiseuille, LMTD",
+  "title": "Lumped System, Hagen-Poiseuille Flow & LMTD Derivations (Units 2 to 4)",
+  "duration": "6:53",
+  "topics": [
+   "Lumped system analysis and the Biot number",
+   "Hagen-Poiseuille: velocity profile, mean velocity, pressure drop, f = 64/Re",
+   "Log mean temperature difference (LMTD)"
+  ],
+  "youtubeId": "jQ7rYiq-8Ds"
  },
  {
   "id": "HTU3",
