@@ -177,6 +177,23 @@ window.COURSES=[
     "Units 3 and 4"
    ]
   ]
+ },
+ {
+  "id": "pe",
+  "name": "Power Electronics",
+  "short": "PE",
+  "code": "",
+  "branch": "EEE",
+  "year": 3,
+  "sem": 5,
+  "blurb": "Unit 1: power devices, converters, switching and gate drives, with the class numericals solved.",
+  "units": [
+   {
+    "u": 1,
+    "name": "Power devices and switching"
+   }
+  ],
+  "notes": []
  }
 ];
 window.LECTURES=[
@@ -546,5 +563,94 @@ window.LECTURES=[
    "10 solved numericals"
   ],
   "youtubeId": "JM4uyo7uz9I"
+ },
+ {
+  "id": "PEU1P1",
+  "course": "pe",
+  "unit": 1,
+  "part": 1,
+  "short": "Converters, PWM, RMS and SCR commutation",
+  "title": "Converters, PWM, RMS & SCR Commutation",
+  "duration": "11:53",
+  "topics": [
+   "Linear and switching regulators",
+   "Resistor and efficiency calculations",
+   "Average, RMS and energy balance",
+   "SCR turn-on and recovery",
+   "SCR commutation classes A to F, with a Class A worked comparison",
+   "TRIAC operation and triggering"
+  ],
+  "youtubeId": "vhr8DFUHGV4"
+ },
+ {
+  "id": "PEU1P2",
+  "course": "pe",
+  "unit": 1,
+  "part": 2,
+  "short": "SCR, MOSFET, IGBT, GaN and SiC",
+  "title": "SCR, MOSFET, IGBT, GaN & SiC",
+  "duration": "9:19",
+  "topics": [
+   "Two-transistor SCR derivation",
+   "Gate-pulse and shunt numerical",
+   "Power MOSFET and safe operating area",
+   "IGBT structure and turn-off tail",
+   "GaN and SiC",
+   "Gate turn-off thyristor"
+  ],
+  "youtubeId": "Tya6j2VDrEQ"
+ },
+ {
+  "id": "PEU1P3",
+  "course": "pe",
+  "unit": 1,
+  "part": 3,
+  "short": "Switching losses, heat sinks and snubbers",
+  "title": "Switching Losses, Heat Sinks & Snubbers",
+  "duration": "9:22",
+  "topics": [
+   "Switching losses",
+   "Heat sinks",
+   "Snubbers"
+  ],
+  "youtubeId": "qmQd3TSPKOE"
+ },
+ {
+  "id": "PEU1P4",
+  "course": "pe",
+  "unit": 1,
+  "part": 4,
+  "short": "Gate drives, switch quadrants and derating",
+  "title": "Gate Drives, Switch Quadrants & Derating",
+  "duration": "6:37",
+  "topics": [
+   "High-side drive and the Miller plateau",
+   "Isolation, transformer drive and bootstrap",
+   "Switch blocking and conduction quadrants",
+   "Series and parallel device strings",
+   "String efficiency and derating numerical"
+  ],
+  "youtubeId": "FVyR_NztxpU"
+ },
+ {
+  "id": "PEU1N",
+  "course": "pe",
+  "unit": 1,
+  "part": 5,
+  "label": "Solved numericals",
+  "short": "9 solved class numericals",
+  "title": "9 Solved Class Numericals: Power Electronics Unit 1",
+  "duration": "10:27",
+  "topics": [
+   "Series resistor and regulation",
+   "Linear efficiency versus PWM",
+   "Class A commutation comparison",
+   "SCR latching, pulse width and shunt",
+   "Bare transistor dissipation, case and junction temperature",
+   "2N3773 heat-sink sizing",
+   "Flyback drain plateau and spike",
+   "Four series SCRs and derating"
+  ],
+  "youtubeId": "sTSHIuQgRbs"
  }
 ];

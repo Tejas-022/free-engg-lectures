@@ -22,7 +22,7 @@
     <nav class="links" aria-label="Main">
       <a href="#top" data-nav="home">Home</a>
       <a href="#courses" data-nav="courses">Courses</a>
-      <a href="#learn" data-nav="videos">Videos</a>
+      <a href="#videos" data-nav="videos">Videos</a>
       <a href="#notes" data-nav="notes">Notes</a>
       <a href="#dashboard" data-nav="profile">Profile</a>
     </nav>
@@ -30,7 +30,7 @@
     <button class="menu" id="menu" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span></button>
   </div>
   <nav class="mnav" id="mnav" aria-label="Mobile">
-    <a href="#top" data-nav="home">Home</a><a href="#courses" data-nav="courses">Courses</a><a href="#learn" data-nav="videos">Videos</a><a href="#notes" data-nav="notes">Notes</a><a href="#dashboard" data-nav="profile">Profile</a><a class="joinlink" href="#join">Join free</a>
+    <a href="#top" data-nav="home">Home</a><a href="#courses" data-nav="courses">Courses</a><a href="#videos" data-nav="videos">Videos</a><a href="#notes" data-nav="notes">Notes</a><a href="#dashboard" data-nav="profile">Profile</a><a class="joinlink" href="#join">Join free</a>
   </nav>
 </header>
 
@@ -82,9 +82,19 @@
 
 <!-- VIDEOS VIEW (#learn, #U3P1 ...) -->
 <div class="view" data-view="videos" hidden>
-<section class="sec studio" id="learn">
+<section class="sec paper" id="library">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Videos</h2>
+      <p>Every live lecture, by branch and subject. Open a subject to see its lectures, then pick one to watch.</p>
+    </div>
+    <div id="vlib"></div>
+  </div>
+</section>
+<section class="sec studio" id="learn" hidden>
   <div class="wrap">
     <div class="section-head">
+      <a class="backlink" href="#videos">All videos</a>
       <p class="crumb" id="secname">Mechanical Engineering <span aria-hidden="true">/</span> Year 3</p>
       <div class="subjects" id="subjects" role="tablist" aria-label="Subjects"></div>
     </div>
@@ -256,7 +266,7 @@
 <!-- Phone: section buttons fixed at the bottom of the screen -->
 <nav class="tabbar" aria-label="Sections">
   <a href="#top" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
-  <a href="#learn" data-nav="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Videos</a>
+  <a href="#videos" data-nav="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Videos</a>
   <a href="#notes" data-nav="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"/></svg>Notes</a>
   <a href="#dashboard" data-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Profile</a>
 </nav>

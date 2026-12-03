@@ -5,6 +5,8 @@ const CFG = window.SITE_CONFIG || {};
 const L = window.LECTURES || [];
 const C = window.COURSES || [];
 const courseOf = id => C.find(c => c.id === id);
+// Branch ids in COURSES and their display names, in the order they appear on the Videos page.
+const BRANCHES = [['First year', 'First year'], ['Mechanical', 'Mechanical Engineering'], ['EEE', 'Electrical and Electronics Engineering']];
 const inCourse = cid => L.filter(l => l.course === cid);
 const isLecture = id => L.some(l => l.id === id);
 const $ = s => document.querySelector(s);
@@ -29,8 +31,12 @@ const hours = L.reduce((s, l) => s + secs(l), 0) / 3600;
 $('#facts').innerHTML = [[C.length, C.length === 1 ? 'course live' : 'courses live'], [L.length, 'lectures'], [hours.toFixed(1) + ' h', 'of teaching'], ['₹0', 'for every student']]
   .map(([v, k]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
-const liveNames = C.map(c => `<a href="#${c.id}">${esc(c.name)}</a>`);
-$('#livenow').innerHTML = 'Live now: ' + (liveNames.length > 1 ? liveNames.slice(0, -1).join(', ') + ' and ' + liveNames.slice(-1) : liveNames.join('')) + ' for Mechanical, Year 3. More subjects coming, in the order students vote for them.';
+const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.slice(-1) : a.join('');
+const liveGroups = [...new Set(C.map(c => c.branch + '|' + c.year))].map(g => {
+  const [b, y] = g.split('|');
+  return andList(C.filter(c => c.branch === b && c.year === +y).map(c => `<a href="#${c.id}">${esc(c.name)}</a>`)) + ` for ${esc(b)}, Year ${y}`;
+});
+$('#livenow').innerHTML = 'Live now: ' + liveGroups.join('; ') + '. More subjects coming, in the order students vote for them.';
 
 /* ---------- hero drawing: involute pinion + gear in mesh ---------- */
 function gearPath(z, m){
@@ -201,12 +207,13 @@ function tabs(){
 function renderCourse(){
   const k = courseOf(course); if (!k) return;
   const sib = C.filter(c => c.branch === k.branch && c.year === k.year);
-  $('#secname').innerHTML = `${esc(k.branch)} Engineering <span aria-hidden="true">/</span> Year ${k.year}`;
+  const bname = (BRANCHES.find(b => b[0] === k.branch) || [, k.branch])[1];
+  $('#secname').innerHTML = `${esc(bname)} <span aria-hidden="true">/</span> Year ${k.year}`;
   $('#subjects').innerHTML = sib.map(c => `<button role="tab" class="subject" data-c="${c.id}" aria-selected="${c.id === course}" tabindex="${c.id === course ? 0 : -1}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></button>`).join('')
     + `<a class="subject more" href="#join"><b>More soon</b><span>Vote for the next Year ${k.year} subject</span></a>`;
   document.querySelectorAll('.subject[data-c]').forEach(b => { b.onclick = () => { if (b.dataset.c !== course) { location.hash = '#' + b.dataset.c; } }; });
   tabKeys('.subject[data-c]');
-  $('#coursecrumb').innerHTML = `Semester ${k.sem} <span aria-hidden="true">/</span> ${esc(k.code)}`;
+  $('#coursecrumb').innerHTML = `Semester ${k.sem}` + (k.code ? ` <span aria-hidden="true">/</span> ${esc(k.code)}` : '');
   $('#coursename').textContent = k.name;
   $('#coursecode').textContent = k.blurb;
   if (!k.units.some(u => u.u === unit)) unit = k.units[0].u;
@@ -244,9 +251,39 @@ $('#mark').onclick = () => {
   const w = watched.has(current.id);
   $('#mark').textContent = w ? 'Watched' : 'Mark as watched';
   $('#mark').setAttribute('aria-pressed', w);
-  playlist(); dash();
+  playlist(); dash(); lib();
 };
 $('#nextbtn').onclick = () => { const nx = current && nextOf(current); if (nx) show(nx.id, true); };
+
+/* ---------- video library: branch sections, one folder per subject ---------- */
+const openLib = new Set();
+function lib(){
+  document.querySelectorAll('#vlib details[open]').forEach(d => openLib.add(d.dataset.k));
+  document.querySelectorAll('#vlib details:not([open])').forEach(d => openLib.delete(d.dataset.k));
+  $('#vlib').innerHTML = BRANCHES.filter(([b]) => C.some(k => k.branch === b)).map(([b, title]) => {
+    const subs = C.filter(k => k.branch === b).sort((x, y) => x.year - y.year || x.sem - y.sem);
+    return `<section class="vbranch" aria-label="${esc(title)}"><h3 class="vbhead">${esc(title)} <small>${subs.length} ${subs.length === 1 ? 'subject' : 'subjects'}</small></h3>` +
+      subs.map(k => {
+        const all = inCourse(k.id), live = all.filter(l => l.youtubeId).length;
+        const meta = [k.code, `Year ${k.year}, Semester ${k.sem}`].filter(Boolean).join(', ');
+        return `<details class="nfolder" data-k="${k.id}"${openLib.has(k.id) ? ' open' : ''}>
+      <summary><span class="nchev" aria-hidden="true"></span><span class="nfold" aria-hidden="true"></span>
+        <span class="nfname"><b>${esc(k.name)}</b><small>${esc(meta)}</small></span>
+        <span class="ncount">${all.length} ${all.length === 1 ? 'lecture' : 'lectures'}${live < all.length ? `, ${all.length - live} uploading` : ''}</span></summary>
+      <div class="nfbody">` + k.units.map(u => {
+          const ls = all.filter(l => l.unit === u.u); if (!ls.length) return '';
+          return `<h4 class="ngroup">Unit ${u.u}: ${esc(u.name)}</h4><ul class="nlist">` + ls.map(l => {
+            const st = watched.has(l.id) ? '<span class="tag ok">Watched</span>' : l.youtubeId ? '' : '<span class="tag up">Uploading</span>';
+            return `<li><a class="vrow" href="#${l.id}">
+          <img src="${thumb(l)}" alt="" loading="lazy" width="128" height="72">
+          <span class="ntext"><b>${esc(l.short)}</b><small>${esc(l.label || 'Part ' + l.part)}. ${esc(l.duration)} min ${st}</small></span>
+          <span class="btn btn-teal nbtn" aria-hidden="true">${l.youtubeId ? 'Watch' : 'Details'}</span></a></li>`;
+          }).join('') + '</ul>';
+        }).join('') + '</div></details>';
+      }).join('') + '</section>';
+  }).join('');
+}
+lib();
 
 /* ---------- notes ---------- */
 // Notes live on each subject in COURSES: [file, title, description, pages, group]
@@ -332,6 +369,7 @@ function route(){
   });
   $('#mnav').classList.remove('show'); $('#menu').setAttribute('aria-expanded', 'false');
   if (v === 'profile') dash();
+  if (v === 'videos') { const pick = isLecture(h.slice(1)) || !!courseOf(h.slice(1)); $('#library').hidden = pick; $('#learn').hidden = !pick; }
   if (isLecture(h.slice(1))) show(h.slice(1));
   else if (courseOf(h.slice(1))) openCourse(h.slice(1));
   if (v !== 'home' || !h || h === '#top') { scrollTo(0, 0); return; }
@@ -384,13 +422,13 @@ function joinView(){
 // Signed in: unlock videos and PDFs and show the welcome card. jump: scroll to it.
 function unlock(p, jump){
   profile = p; store.set('fel_profile', p);
-  shelf(); dash(); joinView();
+  shelf(); lib(); dash(); joinView();
   if (current) show(current.id);
   if (jump) setTimeout(() => $('#join').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 50);
 }
 function lock(){
   profile = null; try { localStorage.removeItem('fel_profile'); } catch (e) {}
-  shelf(); dash(); joinView(); mode('signup');
+  shelf(); lib(); dash(); joinView(); mode('signup');
   if (current) show(current.id);
 }
 // The student's row in `students`, created from the sign-up details if it doesn't exist yet.
