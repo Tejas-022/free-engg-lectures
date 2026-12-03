@@ -147,6 +147,34 @@ window.COURSES=[
     "Every problem in the Unit 2 deck, worked out.",
     19,
     "Unit 2"
+   ],
+   [
+    "HT_Unit3_4_Solved_Numericals.pdf",
+    "Units 3 and 4 solved numericals",
+    "All 31 numericals from the Unit 3 and 4 decks, one per page: given data, approach, numbered steps and the answer.",
+    34,
+    "Units 3 and 4"
+   ],
+   [
+    "HT_Unit3_4_Theory_Notes.pdf",
+    "Units 3 and 4 theory notes",
+    "Every formula and correlation needed for the numericals: convection, boiling, condensation, heat exchangers and finite differences.",
+    5,
+    "Units 3 and 4"
+   ],
+   [
+    "HT_Unit3_4_Conceptual_Notes.pdf",
+    "Units 3 and 4 conceptual notes for MCQs",
+    "Concepts explained with key ideas, exam traps and MCQ facts, plus a cause-and-effect revision table.",
+    11,
+    "Units 3 and 4"
+   ],
+   [
+    "HT_Unit3_4_Concept_Summary.pdf",
+    "Units 3 and 4 concept summary",
+    "A 3-page summary of every concept for last-minute MCQ revision.",
+    3,
+    "Units 3 and 4"
    ]
   ]
  }
