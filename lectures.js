@@ -79,7 +79,7 @@ window.COURSES=[
   "branch": "Mechanical",
   "year": 3,
   "sem": 5,
-  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals, plus derivation lectures for Units 1 to 4. Notes for Units 1 and 2 and ESA exam prep.",
+  "blurb": "Units 3 and 4 as full-unit lectures with solved numericals, plus derivation lectures for Units 1 to 4. Notes and solved numericals for all four units, and ESA exam prep.",
   "units": [
    {
     "u": 1,
