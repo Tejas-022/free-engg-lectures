@@ -8,7 +8,7 @@ window.COURSES=[
   "branch": "Mechanical",
   "year": 3,
   "sem": 5,
-  "blurb": "Units 3 and 4. Lectures follow the department slides and the Design Data Handbook.",
+  "blurb": "Lectures for Units 3 and 4, plus notes and solved numericals for Units 1 to 4 and ESA prep. Lectures follow the department slides and the Design Data Handbook.",
   "units": [
    {
     "u": 3,
@@ -20,6 +20,13 @@ window.COURSES=[
    }
   ],
   "notes": [
+   [
+    "DME_ESA_Important_Repeated_Questions_with_Solutions.pdf",
+    "Important and repeated questions with full solutions",
+    "Units 1 to 4. 43 numericals and 12 theory questions picked from 15 ESA papers (May 2024 to May 2026), matched against the class slides, with must-do ratings.",
+    38,
+    "ESA exam prep"
+   ],
    [
     "DME_U3_U4_MCQ_Theory_Notes.pdf",
     "MCQ theory notes",
@@ -40,6 +47,13 @@ window.COURSES=[
     "Which page of the Design Data Handbook each formula is on.",
     2,
     "Start here"
+   ],
+   [
+    "DME_Unit1_2_Solved_Numericals.pdf",
+    "Units 1 and 2 solved numericals",
+    "All 31 problems from the class slides: a summary card for each, then the original class solution. Large file (24 MB).",
+    189,
+    "Numericals"
    ],
    [
     "DME_Unit3_Solved_Numericals.pdf",
