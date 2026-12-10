@@ -208,6 +208,43 @@ window.COURSES=[
    }
   ],
   "notes": []
+ },
+ {
+  "id": "iiot",
+  "name": "Applications of AI/ML for Industrial IoT",
+  "short": "IIoT",
+  "code": "UE24ME341A",
+  "branch": "Mechanical",
+  "year": 3,
+  "sem": 5,
+  "blurb": "All four units as full-unit lectures built from the course assignments, question bank and Q&A, with exam tips and worked numericals, plus short notes of important questions.",
+  "units": [
+   {
+    "u": 1,
+    "name": "Introduction to IoT"
+   },
+   {
+    "u": 2,
+    "name": "Smart objects and connectivity"
+   },
+   {
+    "u": 3,
+    "name": "AI/ML and predictive maintenance"
+   },
+   {
+    "u": 4,
+    "name": "ML in manufacturing"
+   }
+  ],
+  "notes": [
+   [
+    "IIoT_Important_Questions_Short_Notes.pdf",
+    "Important questions: short notes",
+    "Units 1 to 4. 50 important questions from the assignments, question bank and Q&A, each with short, simple answer points.",
+    6,
+    "ESA exam prep"
+   ]
+  ]
  }
 ];
 window.LECTURES=[
@@ -666,5 +703,93 @@ window.LECTURES=[
    "Four series SCRs and derating"
   ],
   "youtubeId": "sTSHIuQgRbs"
+ },
+ {
+  "id": "IIOTU1",
+  "course": "iiot",
+  "unit": 1,
+  "part": 1,
+  "label": "Full unit",
+  "short": "Introduction to IoT: full unit",
+  "title": "Introduction to IoT: Architecture, Edge-Fog-Cloud & Case Studies",
+  "duration": "19:33",
+  "topics": [
+   "IoT definition, characteristics and components",
+   "Genesis: Kevin Ashton, RFID, IPv6",
+   "Digitization vs digitalization vs digital transformation",
+   "Case studies: roadways, factory, buildings, smart creatures",
+   "IT vs OT and convergence",
+   "Challenges, advantages and IoT testing",
+   "Simplified architecture and core IoT functional stack",
+   "Edge vs fog vs cloud",
+   "Electronics basics: LED resistor numerical"
+  ],
+  "youtubeId": "lAbnMuR9ACA"
+ },
+ {
+  "id": "IIOTU2",
+  "course": "iiot",
+  "unit": 2,
+  "part": 1,
+  "label": "Full unit",
+  "short": "Smart objects: full unit",
+  "title": "Smart Objects: Sensors, Actuators, Arduino, ZigBee, MQTT & SCADA",
+  "duration": "22:23",
+  "topics": [
+   "Smart objects and WSN limitations",
+   "Sensors: types and characteristics",
+   "Ultrasonic distance and LM35 ADC numericals",
+   "Actuators by energy and motion",
+   "Arduino UNO, memory and programs (LED, ultrasonic warning)",
+   "Raspberry Pi and Arduino vs Pi",
+   "TCP/IP, TCP vs UDP",
+   "ZigBee and ZigBee vs Wi-Fi vs Bluetooth",
+   "MQTT, CoAP and SCADA"
+  ],
+  "youtubeId": "TZuGs_oKHag"
+ },
+ {
+  "id": "IIOTU3",
+  "course": "iiot",
+  "unit": 3,
+  "part": 1,
+  "label": "Full unit",
+  "short": "AI/ML and predictive maintenance: full unit",
+  "title": "AI & ML for Predictive Maintenance: Search, LP, RUL, PLC & SCADA",
+  "duration": "21:35",
+  "topics": [
+   "AI vs ML vs DL and AI history",
+   "Types of ML, classification vs regression",
+   "States, path cost, A* and heuristics",
+   "LP vs MIP with a solved LP",
+   "Intelligent agents",
+   "Predictive vs preventive maintenance",
+   "RUL numerical and ML pipeline",
+   "PLC, SCADA and human-machine interaction",
+   "SPC limits, precision and recall"
+  ],
+  "youtubeId": "r9V4e1BOgU8"
+ },
+ {
+  "id": "IIOTU4",
+  "course": "iiot",
+  "unit": 4,
+  "part": 1,
+  "label": "Full unit",
+  "short": "ML in manufacturing: full unit",
+  "title": "ML in Manufacturing: Regression, Clustering, ANN, Fuzzy Logic & GA",
+  "duration": "19:11",
+  "topics": [
+   "Supervised vs unsupervised vs reinforcement",
+   "Classifiers and a solved regression",
+   "k-means clustering numerical",
+   "Data preprocessing, normalisation, PCA, noise",
+   "Neural networks: neuron numerical and training",
+   "PdM, quality, SCM, agility, customisation",
+   "Cloud vs edge and algorithm selection",
+   "Fuzzy logic with membership numerical",
+   "Genetic algorithms"
+  ],
+  "youtubeId": "0WjdnG3LQfg"
  }
 ];
