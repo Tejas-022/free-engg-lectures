@@ -34,7 +34,7 @@ $('#facts').innerHTML = [[C.length, C.length === 1 ? 'course live' : 'courses li
 const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.slice(-1) : a.join('');
 const liveGroups = [...new Set(C.map(c => c.branch + '|' + c.year))].map(g => {
   const [b, y] = g.split('|');
-  return andList(C.filter(c => c.branch === b && c.year === +y).map(c => `<a href="#${c.id}">${esc(c.name)}</a>`)) + ` for ${esc(b)}, Year ${y}`;
+  return andList(C.filter(c => c.branch === b && c.year === +y).map(c => `<a href="${inCourse(c.id).length ? '#' + c.id : '#notes'}">${esc(c.name)}</a>`)) + ` for ${esc(b)}, Year ${y}`;
 });
 $('#livenow').innerHTML = 'Live now: ' + liveGroups.join('; ') + '. More subjects coming, in the order students vote for them.';
 
@@ -128,7 +128,7 @@ ROWS.forEach(r => r.cells.forEach((c, ci) => {
   if (!c || c === 'fy') return;
   c.live = C.filter(k => k.branch === r.name && k.year === ci + 1).map(k => {
     const n = inCourse(k.id).length, us = k.units.map(u => u.u);
-    return { name: k.name, meta: `Units ${us.join(' and ')}, ${n} ${n === 1 ? 'lecture' : 'lectures'}`, href: '#' + k.id };
+    return n ? { name: k.name, meta: `Units ${us.join(' and ')}, ${n} ${n === 1 ? 'lecture' : 'lectures'}`, href: '#' + k.id } : { name: k.name, meta: 'Notes for all units, lectures coming soon', href: '#notes' };
   });
 }));
 $('#map').innerHTML = '<div class="hd" role="columnheader">Branch</div>' + YEARS.map(y => `<div class="hd" role="columnheader">${y}</div>`).join('') +
@@ -206,7 +206,7 @@ function tabs(){
 // Subject tabs for the section (branch + year) the current subject belongs to, then its header and unit tabs.
 function renderCourse(){
   const k = courseOf(course); if (!k) return;
-  const sib = C.filter(c => c.branch === k.branch && c.year === k.year);
+  const sib = C.filter(c => c.branch === k.branch && c.year === k.year && inCourse(c.id).length);
   const bname = (BRANCHES.find(b => b[0] === k.branch) || [, k.branch])[1];
   $('#secname').innerHTML = `${esc(bname)} <span aria-hidden="true">/</span> Year ${k.year}`;
   $('#subjects').innerHTML = sib.map(c => `<button role="tab" class="subject" data-c="${c.id}" aria-selected="${c.id === course}" tabindex="${c.id === course ? 0 : -1}"><b>${esc(c.short)}</b><span>${esc(c.name)}</span></button>`).join('')
@@ -223,6 +223,7 @@ function renderCourse(){
 }
 function openCourse(cid){
   if (!courseOf(cid)) return;
+  if (!inCourse(cid).length) { location.hash = '#notes'; return; }
   course = cid; const k = courseOf(cid); unit = k.units[0].u;
   renderCourse();
   const f = inCourse(cid)[0]; if (f) show(f.id);
@@ -260,8 +261,8 @@ const openLib = new Set();
 function lib(){
   document.querySelectorAll('#vlib details[open]').forEach(d => openLib.add(d.dataset.k));
   document.querySelectorAll('#vlib details:not([open])').forEach(d => openLib.delete(d.dataset.k));
-  $('#vlib').innerHTML = BRANCHES.filter(([b]) => C.some(k => k.branch === b)).map(([b, title]) => {
-    const subs = C.filter(k => k.branch === b).sort((x, y) => x.year - y.year || x.sem - y.sem);
+  $('#vlib').innerHTML = BRANCHES.filter(([b]) => C.some(k => k.branch === b && inCourse(k.id).length)).map(([b, title]) => {
+    const subs = C.filter(k => k.branch === b && inCourse(k.id).length).sort((x, y) => x.year - y.year || x.sem - y.sem);
     return `<section class="vbranch" aria-label="${esc(title)}"><h3 class="vbhead">${esc(title)} <small>${subs.length} ${subs.length === 1 ? 'subject' : 'subjects'}</small></h3>` +
       subs.map(k => {
         const all = inCourse(k.id), live = all.filter(l => l.youtubeId).length;
@@ -339,7 +340,7 @@ function dash(){
   const done = L.filter(l => watched.has(l.id)), hrs = done.reduce((s, l) => s + secs(l), 0) / 3600;
   $('#kpis').innerHTML = [[`${done.length}/${L.length}`, 'lectures watched'], [hrs.toFixed(1) + ' h', 'learning time'], [Math.round(done.length / (L.length || 1) * 100) + '%', 'of all lectures']]
     .map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#progress').innerHTML = C.map(k => `<div class="card"><h3>${esc(k.name)}</h3>` + k.units.map(u => {
+  $('#progress').innerHTML = C.filter(k => inCourse(k.id).length).map(k => `<div class="card"><h3>${esc(k.name)}</h3>` + k.units.map(u => {
     const all = L.filter(l => l.course === k.id && l.unit === u.u), d = all.filter(l => watched.has(l.id)).length;
     return `<div class="prog"><div class="lb"><span>Unit ${u.u}: ${esc(u.name)}</span><span>${d} of ${all.length}</span></div><div class="track"><i style="width:${all.length ? d / all.length * 100 : 0}%"></i></div></div>`;
   }).join('') + '</div>').join('');

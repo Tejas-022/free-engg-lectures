@@ -193,6 +193,92 @@ window.COURSES=[
   ]
  },
  {
+  "id": "ehav",
+  "name": "Electric and Hybrid Autonomous Vehicles",
+  "short": "EHAV",
+  "code": "UE24ME342AA2",
+  "branch": "Mechanical",
+  "year": 3,
+  "sem": 5,
+  "blurb": "Notes for all four units: vehicle mechanics and EV systems, hybrid drivetrains, electric propulsion and autonomous vehicles, plus model answers for Units 3 and 4. Lectures are coming soon.",
+  "units": [
+   {
+    "u": 1,
+    "name": "Vehicle mechanics and EV systems"
+   },
+   {
+    "u": 2,
+    "name": "Series and parallel hybrid drivetrains"
+   },
+   {
+    "u": 3,
+    "name": "Electric propulsion systems"
+   },
+   {
+    "u": 4,
+    "name": "Autonomous vehicles"
+   }
+  ],
+  "notes": [
+   [
+    "EHAV_Unit1_Study_Notes.pdf",
+    "Unit 1 study notes",
+    "Roadway fundamentals, vehicle mechanics and resistance, EV systems, vehicle dynamics, fast charging and battery thermal management.",
+    19,
+    "Unit 1"
+   ],
+   [
+    "EHAV_Unit1_Solved_Problems.pdf",
+    "Unit 1 solved problems",
+    "Every numerical from the slides and course notes, worked line by line.",
+    18,
+    "Unit 1"
+   ],
+   [
+    "EHAV_Unit1_Formula_Sheet.pdf",
+    "Unit 1 formula sheet",
+    "Every Unit 1 formula on one page: roadway geometry, powertrain, resistance and gradability.",
+    1,
+    "Unit 1"
+   ],
+   [
+    "EHAV_Unit2_Hybrid_Drivetrains_Full_Notes.pdf",
+    "Unit 2 full notes: series and parallel hybrid drivetrains",
+    "The whole unit from zero, with every block diagram and control flowchart redrawn.",
+    44,
+    "Unit 2"
+   ],
+   [
+    "EHAV_Unit2_Exam_Notes.pdf",
+    "Unit 2 exam notes",
+    "A condensed 9-page version of the unit for revision.",
+    9,
+    "Unit 2"
+   ],
+   [
+    "EHAV_Unit3_Electric_Propulsion_Exam_Notes.pdf",
+    "Unit 3 exam notes: electric propulsion systems",
+    "Compiled from the 137-slide Unit 3 deck.",
+    22,
+    "Unit 3"
+   ],
+   [
+    "EHAV_Unit4_Autonomous_Vehicles_Exam_Notes.pdf",
+    "Unit 4 exam notes: autonomous vehicles",
+    "Compiled from the 255-slide Unit 4 deck.",
+    37,
+    "Unit 4"
+   ],
+   [
+    "EHAV_Unit3_4_Important_Questions_Model_Answers.pdf",
+    "Units 3 and 4 important questions with model answers",
+    "Likely exam questions, each answered at 6-mark length.",
+    18,
+    "Units 3 and 4 exam prep"
+   ]
+  ]
+ },
+ {
   "id": "pe",
   "name": "Power Electronics",
   "short": "PE",
