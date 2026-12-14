@@ -296,6 +296,13 @@ window.COURSES=[
     "Likely exam questions, each answered at 6-mark length.",
     18,
     "Units 3 and 4 exam prep"
+   ],
+   [
+    "EHAV_Solved_Papers_Dec2025_May2026.pdf",
+    "Solved ESA papers: Dec 2025 and May 2026",
+    "Both previous ESA papers fully solved, all 4 units, every question answered to its marks with diagrams.",
+    32,
+    "Previous year papers"
    ]
   ]
  },
