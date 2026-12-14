@@ -242,6 +242,13 @@ window.COURSES=[
     "Unit 1"
    ],
    [
+    "EHAV_Unit1_Slide_Numericals.pdf",
+    "Unit 1 slide numericals",
+    "All 16 numericals from the Unit 1 slides solved step by step: tractive effort, gradability, drag, range, charging and battery heating.",
+    9,
+    "Unit 1"
+   ],
+   [
     "EHAV_Unit2_Hybrid_Drivetrains_Full_Notes.pdf",
     "Unit 2 full notes: series and parallel hybrid drivetrains",
     "The whole unit from zero, with every block diagram and control flowchart redrawn.",
@@ -260,6 +267,13 @@ window.COURSES=[
     "Unit 3 exam notes: electric propulsion systems",
     "Compiled from the 137-slide Unit 3 deck.",
     22,
+    "Unit 3"
+   ],
+   [
+    "EHAV_Unit3_Slide_Numericals.pdf",
+    "Unit 3 slide numericals",
+    "The 3 numericals from the Unit 3 slides solved step by step: BLDC motor voltage and current, motor power flow and efficiency, slip and torque.",
+    3,
     "Unit 3"
    ],
    [
