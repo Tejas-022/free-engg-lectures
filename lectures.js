@@ -270,10 +270,17 @@ window.COURSES=[
     "Unit 3"
    ],
    [
-    "EHAV_Unit3_Slide_Numericals.pdf",
-    "Unit 3 slide numericals",
-    "The 3 numericals from the Unit 3 slides solved step by step: BLDC motor voltage and current, motor power flow and efficiency, slip and torque.",
+    "EHAV_Unit3_Numericals_With_Diagrams.pdf",
+    "Unit 3 slide numericals with diagrams",
+    "The 3 numericals from the Unit 3 slides solved step by step, each with its supporting figure: BLDC motor voltage and current, motor power flow and efficiency, slip and torque.",
     3,
+    "Unit 3"
+   ],
+   [
+    "EHAV_Unit3_Case_Study_Solution.pdf",
+    "Unit 3 case study solution: electric power steering vibration",
+    "The steering-wheel vibration case worked out: cogging and torque-ripple frequencies, and how to reduce them with the existing FOC controller.",
+    2,
     "Unit 3"
    ],
    [
